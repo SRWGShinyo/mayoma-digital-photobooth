@@ -26,6 +26,7 @@ function makeFrames(base: string) {
     one: [
       { id: 'default-1', label: 'Default',        src: `${base}1-shot/frame-1photo.png` },
       { id: 'yonan-1',   label: 'Yonans Espeon',  src: `${base}1-shot/Yonan-frame.png` },
+      { id: 'marie-1',   label: 'Marie Blurry',  src: `${base}1-shot/Marie-frame.png` },
     ] as FrameOption[],
   }
 }
