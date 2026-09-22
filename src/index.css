@@ -572,39 +572,66 @@ html, body, #root {
 
 /* Narrow screens — stack vertically */
 @media (max-width: 780px) {
+  /* On mobile, let the page scroll naturally instead of clipping to 100vh */
+  .app,
+  .result-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
   /* Camera screen */
   .main {
     flex-direction: column;
-    overflow-y: auto;
+    overflow: visible;
     align-items: stretch;
+    padding: 12px;
+  }
+  .preview-area {
+    max-width: 100%;
+  }
+  .preview-wrapper {
+    aspect-ratio: 4/3; /* keep ratio, just full width */
   }
   .sidebar {
     width: 100%;
     overflow-y: visible;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 8px;
   }
-  .controls { flex: 1; min-width: 220px; }
-  .thumbnails { display: none; } /* hidden on mobile — not useful while shooting */
+  .controls { width: 100%; }
+  .thumbnails { display: none; }
   .hint { display: none; }
 
   /* Result page */
   .result-layout {
     flex-direction: column;
-    overflow-y: auto;
+    overflow: visible;
     align-items: stretch;
+    padding: 12px;
   }
   .result-preview-area {
     width: 100%;
-    max-height: 55vw;  /* keep it from taking the whole screen */
+    height: auto;
+    min-height: 60vw;
+    flex-shrink: 0;
+  }
+  .result-preview-img {
+    width: 100%;
+    height: auto;
+    max-height: none;
   }
   .result-sidebar {
     width: 100%;
     overflow-y: visible;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 8px;
   }
-  .result-section { flex: 1; min-width: 200px; }
+  .result-section {
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  /* Countdown number smaller on mobile */
+  .countdown-number { font-size: 5rem; }
 }
