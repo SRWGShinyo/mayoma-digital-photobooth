@@ -8,20 +8,38 @@ interface ResultPageProps {
   onRetake: () => void
 }
 
-// Available frames — add more entries here as you add frames to /public
-const FRAMES = [
-  { id: 'default', label: 'Default', src: '/frame.png' },
-  { id: '0', label: 'MaYoMa', src: '/MaYoMa-frame.png' },
-  { id: '1', label: 'Emma At Work', src: '/Emma-work.png' },
-  { id: '2', label: 'Yonans Espeon', src: '/Yonan-frame.png' },
+interface FrameOption {
+  id: string
+  label: string
+  src: string
+}
+
+// Frames for 4-photo layout — add entries here as you add 4-photo frames to /public
+const FRAMES_4: FrameOption[] = [
+  { id: 'default-4',  label: 'Default',        src: '/frame.png' },
+  { id: 'mayoma-4',   label: 'MaYoMa',          src: '/MaYoMa-frame.png' },
+  { id: 'emmawork-4', label: 'Emma At Work',    src: '/Emma-work.png' },
+  { id: 'yonan-4',    label: 'Yonans Espeon',   src: '/Yonan-frame.png' },
+]
+
+// Frames for 1-photo layout — add entries here as you add 1-photo frames to /public
+const FRAMES_1: FrameOption[] = [
+  { id: 'default-1', label: 'Default', src: '/frame-1photo.png' },
 ]
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {
-  const [selectedFrame, setSelectedFrame] = useState(FRAMES[0].src)
+  const frames = photoCount === 1 ? FRAMES_1 : FRAMES_4
+  const [selectedFrame, setSelectedFrame] = useState(frames[0].src)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [isCompositing, setIsCompositing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const prevBlobUrl = useRef<string | null>(null)
+
+  // Reset to first frame of the new list when photoCount changes
+  useEffect(() => {
+    const list = photoCount === 1 ? FRAMES_1 : FRAMES_4
+    setSelectedFrame(list[0].src)
+  }, [photoCount])
 
   // Re-composite whenever the selected frame changes
   useEffect(() => {
@@ -32,7 +50,6 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
     composite(captures, selectedFrame, photoCount)
       .then(blobUrl => {
         if (cancelled) { URL.revokeObjectURL(blobUrl); return }
-        // Revoke the previous blob to free memory
         if (prevBlobUrl.current) URL.revokeObjectURL(prevBlobUrl.current)
         prevBlobUrl.current = blobUrl
         setPreviewUrl(blobUrl)
@@ -46,7 +63,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
       })
 
     return () => { cancelled = true }
-  }, [captures, selectedFrame])
+  }, [captures, selectedFrame, photoCount])
 
   // Revoke blob on unmount
   useEffect(() => {
@@ -89,7 +106,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
           <div className="result-section">
             <h2 className="result-section-title">Select a frame</h2>
             <div className="frame-selector">
-              {FRAMES.map(f => (
+              {frames.map(f => (
                 <button
                   key={f.id}
                   className={`frame-option ${selectedFrame === f.src ? 'active' : ''}`}
