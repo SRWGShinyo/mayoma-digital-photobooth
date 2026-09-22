@@ -1,16 +1,19 @@
 import { forwardRef } from 'react'
+import { type PhotoCount } from './Controls'
 
 interface CameraPreviewProps {
   isFlash: boolean
+  photoCount: PhotoCount
 }
 
 /**
  * CameraPreview
- * Renders the live <video> feed. No frame overlay — frame is applied on the result page.
+ * Renders the live <video> feed with a square crop guide overlay.
+ * The guide shows exactly what area will be captured into each photo slot.
  * The video element is forwarded so the parent can snapshot it.
  */
 const CameraPreview = forwardRef<HTMLVideoElement, CameraPreviewProps>(
-  ({ isFlash }, ref) => {
+  ({ isFlash, photoCount }, ref) => {
     return (
       <div className="preview-wrapper">
         <video
@@ -20,6 +23,16 @@ const CameraPreview = forwardRef<HTMLVideoElement, CameraPreviewProps>(
           playsInline
           muted
         />
+
+        {/* Crop guide — square centred on the feed */}
+        <div className="crop-guide">
+          <div className="crop-guide-box">
+            <span className="crop-guide-label">
+              {photoCount === 1 ? 'Your photo' : `Photo ${'\u00d7'} ${photoCount}`}
+            </span>
+          </div>
+        </div>
+
         {isFlash && <div className="preview-flash" />}
       </div>
     )

@@ -65,7 +65,7 @@ export default function App() {
 
       <main className="main">
         <div className="preview-area">
-          <CameraPreview ref={videoRef} isFlash={isFlash} />
+          <CameraPreview ref={videoRef} isFlash={isFlash} photoCount={photoCount} />
 
           {phase.status === 'countdown' && (
             <Countdown
