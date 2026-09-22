@@ -16,15 +16,16 @@ interface FrameOption {
 
 // Frames for 4-photo layout — add entries here as you add 4-photo frames to /public
 const FRAMES_4: FrameOption[] = [
-  { id: 'default-4',  label: 'Default',        src: '/frame.png' },
-  { id: 'mayoma-4',   label: 'MaYoMa',          src: '/MaYoMa-frame.png' },
-  { id: 'emmawork-4', label: 'Emma At Work',    src: '/Emma-work.png' },
-  { id: 'yonan-4',    label: 'Yonans Espeon',   src: '/Yonan-frame.png' },
+  { id: 'default-4',  label: 'Default',        src: '/4-shots/frame.png' },
+  { id: 'mayoma-4',   label: 'MaYoMa',          src: '/4-shots/MaYoMa-frame.png' },
+  { id: 'emmawork-4', label: 'Emma At Work',    src: '/4-shots/Emma-work.png' },
+  { id: 'yonan-4',    label: 'Yonans Espeon',   src: '/4-shots/Yonan-frame.png' },
+  { id: 'marie-4',    label: 'Marie Blurry',   src: '/4-shots/Marie-frame.png' },
 ]
 
 // Frames for 1-photo layout — add entries here as you add 1-photo frames to /public
 const FRAMES_1: FrameOption[] = [
-  { id: 'default-1', label: 'Default', src: '/frame-1photo.png' },
+  { id: 'default-1', label: 'Default', src: '/1-shot/frame-1photo.png' },
 ]
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {

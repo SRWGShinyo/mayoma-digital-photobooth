@@ -22,9 +22,14 @@ function sleep(ms: number) {
 
 function captureFrame(videoEl: HTMLVideoElement): string {
   const canvas = document.createElement('canvas')
-  canvas.width = videoEl.videoWidth
-  canvas.height = videoEl.videoHeight
+  const w = videoEl.videoWidth
+  const h = videoEl.videoHeight
+  canvas.width = w
+  canvas.height = h
   const ctx = canvas.getContext('2d')!
+  // Mirror horizontally to match the flipped preview (scaleX(-1) on the <video>)
+  ctx.translate(w, 0)
+  ctx.scale(-1, 1)
   ctx.drawImage(videoEl, 0, 0)
   return canvas.toDataURL('image/png')
 }
