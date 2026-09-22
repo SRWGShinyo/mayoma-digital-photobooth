@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { composite, download } from '../compositor'
 import { type PhotoCount } from './Controls'
 
@@ -16,10 +16,10 @@ interface FrameOption {
 
 // Frames for 4-photo layout — add entries here as you add 4-photo frames to /public
 const FRAMES_4: FrameOption[] = [
-  { id: 'default-4',  label: 'Default',        src: '/4-shots/frame.png' },
-  { id: 'mayoma-4',   label: 'MaYoMa',          src: '/4-shots/MaYoMa-frame.png' },
-  { id: 'emmawork-4', label: 'Emma At Work',    src: '/4-shots/Emma-work.png' },
-  { id: 'yonan-4',    label: 'Yonans Espeon',   src: '/4-shots/Yonan-frame.png' },
+  { id: 'default-4',  label: 'Default',       src: '/4-shots/frame.png' },
+  { id: 'mayoma-4',   label: 'MaYoMa',         src: '/4-shots/MaYoMa-frame.png' },
+  { id: 'emmawork-4', label: 'Emma At Work',   src: '/4-shots/Emma-work.png' },
+  { id: 'yonan-4',    label: 'Yonans Espeon',  src: '/4-shots/Yonan-frame.png' },
   { id: 'marie-4',    label: 'Marie Blurry',   src: '/4-shots/Marie-frame.png' },
 ]
 
@@ -30,17 +30,38 @@ const FRAMES_1: FrameOption[] = [
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {
   const frames = photoCount === 1 ? FRAMES_1 : FRAMES_4
-  const [selectedFrame, setSelectedFrame] = useState(frames[0].src)
+  const [frameIndex, setFrameIndex] = useState(0)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [isCompositing, setIsCompositing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const prevBlobUrl = useRef<string | null>(null)
 
-  // Reset to first frame of the new list when photoCount changes
+  const currentFrame = frames[frameIndex]
+
+  // Reset to first frame when photoCount changes
   useEffect(() => {
-    const list = photoCount === 1 ? FRAMES_1 : FRAMES_4
-    setSelectedFrame(list[0].src)
+    setFrameIndex(0)
   }, [photoCount])
+
+  // Carousel navigation
+  const prev = useCallback(() =>
+    setFrameIndex(i => (i - 1 + frames.length) % frames.length),
+    [frames.length]
+  )
+  const next = useCallback(() =>
+    setFrameIndex(i => (i + 1) % frames.length),
+    [frames.length]
+  )
+
+  // Left/right arrow keys
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.code === 'ArrowLeft')  prev()
+      if (e.code === 'ArrowRight') next()
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [prev, next])
 
   // Re-composite whenever the selected frame changes
   useEffect(() => {
@@ -48,7 +69,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
     setIsCompositing(true)
     setError(null)
 
-    composite(captures, selectedFrame, photoCount)
+    composite(captures, currentFrame.src, photoCount)
       .then(blobUrl => {
         if (cancelled) { URL.revokeObjectURL(blobUrl); return }
         if (prevBlobUrl.current) URL.revokeObjectURL(prevBlobUrl.current)
@@ -64,7 +85,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
       })
 
     return () => { cancelled = true }
-  }, [captures, selectedFrame, photoCount])
+  }, [captures, currentFrame.src, photoCount])
 
   // Revoke blob on unmount
   useEffect(() => {
@@ -103,21 +124,47 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
 
         {/* Sidebar */}
         <aside className="result-sidebar">
-          {/* Frame selector */}
+
+          {/* Frame carousel */}
           <div className="result-section">
             <h2 className="result-section-title">Select a frame</h2>
-            <div className="frame-selector">
-              {frames.map(f => (
-                <button
-                  key={f.id}
-                  className={`frame-option ${selectedFrame === f.src ? 'active' : ''}`}
-                  onClick={() => setSelectedFrame(f.src)}
-                >
-                  <img src={f.src} alt={f.label} className="frame-option-thumb" />
-                  <span>{f.label}</span>
-                </button>
-              ))}
+            <div className="carousel">
+              {/* Prev arrow */}
+              <button
+                className="carousel-arrow"
+                onClick={prev}
+                disabled={frames.length <= 1}
+                aria-label="Previous frame"
+              >
+                ‹
+              </button>
+
+              {/* Current frame thumbnail */}
+              <div className="carousel-slide">
+                <img
+                  src={currentFrame.src}
+                  alt={currentFrame.label}
+                  className="carousel-thumb"
+                />
+                <span className="carousel-label">{currentFrame.label}</span>
+                <span className="carousel-counter">
+                  {frameIndex + 1} / {frames.length}
+                </span>
+              </div>
+
+              {/* Next arrow */}
+              <button
+                className="carousel-arrow"
+                onClick={next}
+                disabled={frames.length <= 1}
+                aria-label="Next frame"
+              >
+                ›
+              </button>
             </div>
+            {frames.length > 1 && (
+              <p className="carousel-hint">← → arrow keys also work</p>
+            )}
           </div>
 
           {/* Actions */}
@@ -151,6 +198,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
               ))}
             </div>
           </div>
+
         </aside>
       </div>
     </div>
