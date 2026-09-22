@@ -13,6 +13,7 @@ const FRAMES = [
   { id: 'default', label: 'Default', src: '/frame.png' },
   { id: '0', label: 'MaYoMa', src: '/MaYoMa-frame.png' },
   { id: '1', label: 'Emma At Work', src: '/Emma-work.png' },
+  { id: '2', label: 'Yonans Espeon', src: '/Yonan-frame.png' },
 ]
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {
