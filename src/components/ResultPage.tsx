@@ -26,6 +26,7 @@ const FRAMES_4: FrameOption[] = [
 // Frames for 1-photo layout — add entries here as you add 1-photo frames to /public
 const FRAMES_1: FrameOption[] = [
   { id: 'default-1', label: 'Default', src: '/1-shot/frame-1photo.png' },
+  { id: 'yonan-1',    label: 'Yonans Espeon',  src: '/1-shot/Yonan-frame.png' },
 ]
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {

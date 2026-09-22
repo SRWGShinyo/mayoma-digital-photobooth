@@ -28,17 +28,19 @@ html, body, #root {
 .app {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
 .header {
-  padding: 16px 28px;
+  flex-shrink: 0;
+  padding: 12px 24px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 .title {
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -56,9 +58,11 @@ html, body, #root {
 .main {
   display: flex;
   flex: 1;
-  gap: 24px;
-  padding: 24px 28px;
-  align-items: flex-start;
+  gap: 20px;
+  padding: 16px 24px;
+  align-items: stretch;
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* ── Preview area ────────────────────────────────────────────────────────── */
@@ -204,11 +208,13 @@ html, body, #root {
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
 .sidebar {
-  width: 260px;
+  width: 240px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 /* ── Controls ────────────────────────────────────────────────────────────── */
@@ -299,20 +305,23 @@ html, body, #root {
 .result-page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .result-layout {
   display: flex;
   flex: 1;
-  gap: 24px;
-  padding: 24px 28px;
-  align-items: flex-start;
+  gap: 20px;
+  padding: 16px 24px;
+  align-items: stretch;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .result-preview-area {
   flex: 1;
-  max-width: 600px;
+  min-width: 0;
   border-radius: 12px;
   overflow: hidden;
   background: var(--surface);
@@ -320,13 +329,16 @@ html, body, #root {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 300px;
 }
 
 .result-preview-img {
-  width: 100%;
+  /* Fit the whole image inside the container — never crop, never overflow */
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
   height: auto;
   display: block;
+  object-fit: contain;
 }
 
 .result-compositing,
@@ -339,21 +351,24 @@ html, body, #root {
 .result-error { color: #fca5a5; }
 
 .result-sidebar {
-  width: 280px;
+  width: 260px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .result-section {
+  flex-shrink: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .result-section-title {
@@ -508,4 +523,51 @@ html, body, #root {
   font-size: 0.8rem;
   color: var(--muted);
   text-align: center;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+/* Medium screens — tighten sidebar */
+@media (max-width: 1024px) {
+  .result-sidebar,
+  .sidebar { width: 220px; }
+}
+
+/* Narrow screens — stack vertically */
+@media (max-width: 780px) {
+  /* Camera screen */
+  .main {
+    flex-direction: column;
+    overflow-y: auto;
+    align-items: stretch;
+  }
+  .sidebar {
+    width: 100%;
+    overflow-y: visible;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .controls { flex: 1; min-width: 220px; }
+  .thumbnails { display: none; } /* hidden on mobile — not useful while shooting */
+  .hint { display: none; }
+
+  /* Result page */
+  .result-layout {
+    flex-direction: column;
+    overflow-y: auto;
+    align-items: stretch;
+  }
+  .result-preview-area {
+    width: 100%;
+    max-height: 55vw;  /* keep it from taking the whole screen */
+  }
+  .result-sidebar {
+    width: 100%;
+    overflow-y: visible;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .result-section { flex: 1; min-width: 200px; }
 }
