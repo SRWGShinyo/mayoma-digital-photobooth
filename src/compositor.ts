@@ -105,13 +105,40 @@ export async function composite(
   })
 }
 
-/** Trigger a PNG download from a blob URL with a timestamped filename. */
-export function download(blobUrl: string): string {
-  const timestamp = new Date()
-    .toISOString()
-    .replace(/[:.]/g, '-')
-    .slice(0, 19)
-  const filename = `photobooth_${timestamp}.png`
+/**
+ * Save the PNG to disk.
+ * Uses the File System Access API (showSaveFilePicker) when available —
+ * the user picks the folder in a native dialog.
+ * Falls back to a plain <a download> (goes to the browser's default Downloads folder).
+ */
+export async function savePng(blobUrl: string, name: string): Promise<string> {
+  const date = new Date().toISOString().slice(0, 10)   // 2025-07-15
+  // Sanitise name — replace spaces with hyphens, keep alphanumeric
+  const safeName = name.replace(/\s+/g, '-')
+  const filename = `${safeName}-MaYoMaphotobooth-${date}.png`
+
+  // Modern save-picker (Chrome / Edge on desktop)
+  if ('showSaveFilePicker' in window) {
+    try {
+      const handle = await (window as Window & typeof globalThis & {
+        showSaveFilePicker: (opts: object) => Promise<FileSystemFileHandle>
+      }).showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: 'PNG Image', accept: { 'image/png': ['.png'] } }],
+      })
+      const blob = await fetch(blobUrl).then(r => r.blob())
+      const writable = await handle.createWritable()
+      await writable.write(blob)
+      await writable.close()
+      return handle.name
+    } catch (err) {
+      // User cancelled the picker — don't fall through to auto-download
+      if ((err as DOMException).name === 'AbortError') return ''
+      // Any other error → fall back to plain download
+    }
+  }
+
+  // Fallback — goes to browser's default Downloads folder
   const a = document.createElement('a')
   a.href = blobUrl
   a.download = filename

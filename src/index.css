@@ -469,6 +469,43 @@ html, body, #root {
 }
 .btn-retake:hover { opacity: 0.85; }
 
+/* ── Email section ───────────────────────────────────────────────────────── */
+.email-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  outline: none;
+  width: 100%;
+}
+.email-input:focus { border-color: var(--accent); }
+.email-input:disabled { opacity: 0.5; }
+.email-input::placeholder { color: var(--muted); }
+.email-input.input-error { border-color: var(--danger); }
+
+.input-error-msg {
+  font-size: 0.75rem;
+  color: #fca5a5;
+}
+
+.btn-send {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.95rem;
+  padding: 10px;
+  width: 100%;
+}
+.btn-send:not(:disabled):hover { opacity: 0.85; }
+
+.send-feedback {
+  font-size: 0.82rem;
+  text-align: center;
+}
+.send-feedback.success { color: var(--success); }
+.send-feedback.error   { color: #fca5a5; }
+
 /* Raw captures strip on result page */
 .result-thumbs {
   display: grid;

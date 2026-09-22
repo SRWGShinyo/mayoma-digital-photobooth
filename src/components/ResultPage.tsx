@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { composite, download } from '../compositor'
+import { composite, savePng } from '../compositor'
 import { type PhotoCount } from './Controls'
 
 interface ResultPageProps {
@@ -25,8 +25,8 @@ const FRAMES_4: FrameOption[] = [
 
 // Frames for 1-photo layout — add entries here as you add 1-photo frames to /public
 const FRAMES_1: FrameOption[] = [
-  { id: 'default-1', label: 'Default', src: '/1-shot/frame-1photo.png' },
-  { id: 'yonan-1',    label: 'Yonans Espeon',  src: '/1-shot/Yonan-frame.png' },
+  { id: 'default-1', label: 'Default',        src: '/1-shot/frame-1photo.png' },
+  { id: 'yonan-1',   label: 'Yonans Espeon',  src: '/1-shot/Yonan-frame.png' },
 ]
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {
@@ -95,8 +95,20 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
     }
   }, [])
 
-  const handleDownload = () => {
-    if (previewUrl) download(previewUrl)
+  // Name field state
+  const [name, setName] = useState('')
+  const nameValid = /^[a-zA-Z0-9 ]{2,30}$/.test(name.trim())
+  const nameError =
+    name.length > 0 && !nameValid
+      ? name.trim().length < 2
+        ? 'At least 2 characters'
+        : name.trim().length > 30
+          ? 'Max 30 characters'
+          : 'Letters, numbers and spaces only'
+      : null
+
+  const handleSave = () => {
+    if (previewUrl && nameValid) savePng(previewUrl, name.trim())
   }
 
   return (
@@ -130,17 +142,13 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
           <div className="result-section">
             <h2 className="result-section-title">Select a frame</h2>
             <div className="carousel">
-              {/* Prev arrow */}
               <button
                 className="carousel-arrow"
                 onClick={prev}
                 disabled={frames.length <= 1}
                 aria-label="Previous frame"
-              >
-                ‹
-              </button>
+              >‹</button>
 
-              {/* Current frame thumbnail */}
               <div className="carousel-slide">
                 <img
                   src={currentFrame.src}
@@ -153,29 +161,39 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
                 </span>
               </div>
 
-              {/* Next arrow */}
               <button
                 className="carousel-arrow"
                 onClick={next}
                 disabled={frames.length <= 1}
                 aria-label="Next frame"
-              >
-                ›
-              </button>
+              >›</button>
             </div>
             {frames.length > 1 && (
               <p className="carousel-hint">← → arrow keys also work</p>
             )}
           </div>
 
-          {/* Actions */}
+          {/* Save & retake */}
           <div className="result-section">
+            <div className="control-group">
+              <label htmlFor="save-name" className="control-label">Your name</label>
+              <input
+                id="save-name"
+                className={`email-input ${nameError ? 'input-error' : ''}`}
+                type="text"
+                placeholder="e.g. Alex Smith"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                maxLength={30}
+              />
+              {nameError && <span className="input-error-msg">{nameError}</span>}
+            </div>
             <button
               className="btn btn-download"
-              onClick={handleDownload}
-              disabled={!previewUrl || isCompositing}
+              onClick={handleSave}
+              disabled={!previewUrl || isCompositing || !nameValid}
             >
-              ⬇️ Download PNG
+              ⬇️ Save PNG
             </button>
             <button
               className="btn btn-retake"
