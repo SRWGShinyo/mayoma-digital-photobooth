@@ -1,27 +1,51 @@
 /**
  * compositor.ts
  * -------------
- * Composites 4 captured photos into a frame PNG.
+ * Composites captured photos into a frame PNG.
  *
  * Canvas size: 1200 × 1500 px
- * Photo slots (x, y, w, h):
- *   [0] top-left      60,  60,  520, 520
- *   [1] top-right    620,  60,  520, 520
- *   [2] bottom-left   60, 620,  520, 520
- *   [3] bottom-right 620, 620,  520, 520
- *
  * Bottom strip (y=1200 → y=1500, 300px tall) is free for frame decoration.
+ *
+ * Slot layouts (centred within the 1200×1200 photo area):
+ *   1 photo  — one large centred square
+ *   2 photos — two side-by-side, centred vertically
+ *   3 photos — one centred on top row, two on bottom row
+ *   4 photos — 2×2 grid
  */
 
 export const CANVAS_W = 1200
 export const CANVAS_H = 1500
 
-export const SLOTS: [number, number, number, number][] = [
-  [60,  60,  520, 520],
-  [620, 60,  520, 520],
-  [60,  620, 520, 520],
-  [620, 620, 520, 520],
-]
+// Pixel gap between photos and from the edges of the photo area
+const GAP = 40
+const AREA = 1200   // photo area height (top portion of canvas)
+
+// Slot sets per photo count — (x, y, w, h)
+const SLOT_LAYOUTS: Record<number, [number, number, number, number][]> = {
+  1: (() => {
+    const size = AREA - GAP * 2           // 1120×1120
+    const x = (CANVAS_W - size) / 2       // 40
+    const y = (AREA - size) / 2           // 40
+    return [[x, y, size, size]]
+  })(),
+
+  4: (() => {
+    const w = (CANVAS_W - GAP * 3) / 2    // 560
+    const h = w
+    const rowH = h + GAP
+    const totalH = h + rowH
+    const startY = (AREA - totalH) / 2
+    return [
+      [GAP,          startY,        w, h],
+      [GAP * 2 + w,  startY,        w, h],
+      [GAP,          startY + rowH, w, h],
+      [GAP * 2 + w,  startY + rowH, w, h],
+    ]
+  })(),
+}
+
+// Keep SLOTS exported for reference (defaults to 4-photo layout)
+export const SLOTS = SLOT_LAYOUTS[4]
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -54,10 +78,12 @@ export async function composite(
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H)
 
+  // Pick the slot layout for this photo count
+  const slots = SLOT_LAYOUTS[photoCount] ?? SLOT_LAYOUTS[4]
+
   // Draw each photo into its slot (cover-fit, cropped from centre)
-  // Unused slots stay white — same frame works for all counts
   for (let i = 0; i < photoCount; i++) {
-    const [x, y, w, h] = SLOTS[i]
+    const [x, y, w, h] = slots[i]
     const img = await loadImage(photoDataUrls[i])
     const scale = Math.max(w / img.width, h / img.height)
     const sw = w / scale

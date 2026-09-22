@@ -8,7 +8,7 @@ import Controls, { type PhotoCount } from './components/Controls'
 import ResultPage from './components/ResultPage'
 
 export default function App() {
-  const { devices, selectedDeviceId, selectDevice, videoRef, ready, error } = useCamera()
+  const { devices, selectedDeviceId, selectDevice, videoRef, ready, error, reattach } = useCamera()
   const { phase, captures, start, reset } = usePhotobooth()
   const [photoCount, setPhotoCount] = useState<PhotoCount>(4)
 
@@ -22,6 +22,11 @@ export default function App() {
     if (!videoRef.current || !ready) return
     start(videoRef.current, photoCount)
   }, [videoRef, ready, start, photoCount])
+
+  // Re-attach stream to video element when camera screen (re)mounts
+  useEffect(() => {
+    reattach()
+  }, [reattach])
 
   // Keyboard shortcuts (only active on camera screen)
   useEffect(() => {

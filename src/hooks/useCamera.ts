@@ -12,6 +12,7 @@ export interface UseCameraReturn {
   videoRef: React.RefObject<HTMLVideoElement>
   ready: boolean
   error: string | null
+  reattach: () => void
 }
 
 export function useCamera(): UseCameraReturn {
@@ -78,14 +79,7 @@ export function useCamera(): UseCameraReturn {
         }
 
         streamRef.current = stream
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream
-          videoRef.current.onloadedmetadata = () => {
-            videoRef.current?.play()
-            setReady(true)
-          }
-        }
+        attachStream(stream)
       } catch (err) {
         if (!cancelled) {
           setError('Could not open the selected camera.')
@@ -106,9 +100,24 @@ export function useCamera(): UseCameraReturn {
     }
   }, [selectedDeviceId])
 
+  // Re-attaches the existing stream to the video element after remount
+  const attachStream = useCallback((stream: MediaStream) => {
+    if (videoRef.current) {
+      videoRef.current.srcObject = stream
+      videoRef.current.onloadedmetadata = () => {
+        videoRef.current?.play()
+        setReady(true)
+      }
+    }
+  }, [])
+
+  const reattach = useCallback(() => {
+    if (streamRef.current) attachStream(streamRef.current)
+  }, [attachStream])
+
   const selectDevice = useCallback((deviceId: string) => {
     setSelectedDeviceId(deviceId)
   }, [])
 
-  return { devices, selectedDeviceId, selectDevice, videoRef, ready, error }
+  return { devices, selectedDeviceId, selectDevice, videoRef, ready, error, reattach }
 }

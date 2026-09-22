@@ -1,6 +1,6 @@
 import { CameraDevice } from '../hooks/useCamera'
 
-const LAYOUT_OPTIONS = [1, 2, 3, 4] as const
+const LAYOUT_OPTIONS = [1, 4] as const
 export type PhotoCount = (typeof LAYOUT_OPTIONS)[number]
 
 interface ControlsProps {
