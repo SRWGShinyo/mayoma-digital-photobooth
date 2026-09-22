@@ -14,22 +14,24 @@ interface FrameOption {
   src: string
 }
 
-// Frames for 4-photo layout — add entries here as you add 4-photo frames to /public
-const FRAMES_4: FrameOption[] = [
-  { id: 'default-4',  label: 'Default',       src: '/4-shots/frame.png' },
-  { id: 'mayoma-4',   label: 'MaYoMa',         src: '/4-shots/MaYoMa-frame.png' },
-  { id: 'emmawork-4', label: 'Emma At Work',   src: '/4-shots/Emma-work.png' },
-  { id: 'yonan-4',    label: 'Yonans Espeon',  src: '/4-shots/Yonan-frame.png' },
-  { id: 'marie-4',    label: 'Marie Blurry',   src: '/4-shots/Marie-frame.png' },
-]
-
-// Frames for 1-photo layout — add entries here as you add 1-photo frames to /public
-const FRAMES_1: FrameOption[] = [
-  { id: 'default-1', label: 'Default',        src: '/1-shot/frame-1photo.png' },
-  { id: 'yonan-1',   label: 'Yonans Espeon',  src: '/1-shot/Yonan-frame.png' },
-]
+function makeFrames(base: string) {
+  return {
+    four: [
+      { id: 'default-4',  label: 'Default',       src: `${base}4-shots/frame.png` },
+      { id: 'mayoma-4',   label: 'MaYoMa',         src: `${base}4-shots/MaYoMa-frame.png` },
+      { id: 'emmawork-4', label: 'Emma At Work',   src: `${base}4-shots/Emma-work.png` },
+      { id: 'yonan-4',    label: 'Yonans Espeon',  src: `${base}4-shots/Yonan-frame.png` },
+      { id: 'marie-4',    label: 'Marie Blurry',   src: `${base}4-shots/Marie-frame.png` },
+    ] as FrameOption[],
+    one: [
+      { id: 'default-1', label: 'Default',        src: `${base}1-shot/frame-1photo.png` },
+      { id: 'yonan-1',   label: 'Yonans Espeon',  src: `${base}1-shot/Yonan-frame.png` },
+    ] as FrameOption[],
+  }
+}
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {
+  const { four: FRAMES_4, one: FRAMES_1 } = makeFrames(import.meta.env.BASE_URL)
   const frames = photoCount === 1 ? FRAMES_1 : FRAMES_4
   const [frameIndex, setFrameIndex] = useState(0)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -95,11 +97,10 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
     }
   }, [])
 
-  // Name field state
+  // Name field state — optional, defaults to "Event"
   const [name, setName] = useState('')
-  const nameValid = /^[a-zA-Z0-9 ]{2,30}$/.test(name.trim())
   const nameError =
-    name.length > 0 && !nameValid
+    name.length > 0 && !/^[a-zA-Z0-9 ]{2,30}$/.test(name.trim())
       ? name.trim().length < 2
         ? 'At least 2 characters'
         : name.trim().length > 30
@@ -108,7 +109,9 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
       : null
 
   const handleSave = () => {
-    if (previewUrl && nameValid) savePng(previewUrl, name.trim())
+    if (!previewUrl) return
+    const effectiveName = name.trim() || 'Event'
+    savePng(previewUrl, effectiveName)
   }
 
   return (
@@ -181,7 +184,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
                 id="save-name"
                 className={`email-input ${nameError ? 'input-error' : ''}`}
                 type="text"
-                placeholder="e.g. Alex Smith"
+                placeholder="Optional — defaults to Event"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 maxLength={30}
@@ -191,7 +194,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
             <button
               className="btn btn-download"
               onClick={handleSave}
-              disabled={!previewUrl || isCompositing || !nameValid}
+              disabled={!previewUrl || isCompositing || !!nameError}
             >
               ⬇️ Save PNG
             </button>
