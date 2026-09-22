@@ -11,6 +11,7 @@ interface ResultPageProps {
 // Available frames — add more entries here as you add frames to /public
 const FRAMES = [
   { id: 'default', label: 'Default', src: '/frame.png' },
+  { id: '0', label: 'MaYoMa', src: '/MaYoMa-frame.png' },
 ]
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {

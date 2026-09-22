@@ -23,10 +23,14 @@ export default function App() {
     start(videoRef.current, photoCount)
   }, [videoRef, ready, start, photoCount])
 
-  // Re-attach stream to video element when camera screen (re)mounts
+  // Re-attach stream to video element whenever the camera screen appears
+  // (on first load and after returning from the result page)
   useEffect(() => {
-    reattach()
-  }, [reattach])
+    if (phase.status !== 'idle') return
+    // Small delay to ensure the <video> element is in the DOM after remount
+    const id = setTimeout(() => reattach(), 50)
+    return () => clearTimeout(id)
+  }, [phase.status, reattach])
 
   // Keyboard shortcuts (only active on camera screen)
   useEffect(() => {
