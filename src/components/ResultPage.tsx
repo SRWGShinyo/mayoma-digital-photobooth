@@ -11,29 +11,27 @@ interface ResultPageProps {
 interface FrameOption {
   id: string
   label: string
-  src: string
+  src: string                // the actual frame PNG used for compositing
+  illustration?: string      // optional image shown in the carousel instead of the frame
 }
 
 function makeFrames(base: string) {
+  const ill = (name: string) => `${base}illustrations/${name}`
   return {
     one: [
-      { id: 'default-1', label: 'Default',        src: `${base}1-shot/frame-1photo.png` },
-      { id: 'yonan-1',   label: 'Yonans Espeon',  src: `${base}1-shot/Yonan-frame.png` },
-      { id: 'marie-1',   label: 'Marie Blurry',   src: `${base}1-shot/Marie-frame.png` },
-      { id: 'emma-1',    label: 'Emma BN',         src: `${base}1-shot/Emma-frame.png` },
+      { id: 'yonan-1',  label: 'Yonans Espeon', src: `${base}1-shot/Yonan-frame.png`,  illustration: ill('PatternYoh.png') },
+      { id: 'marie-1',  label: 'Marie Blurry',  src: `${base}1-shot/Marie-frame.png`,  illustration: ill('PatternMarie.png') },
+      { id: 'emma-1',   label: 'Emma BN',        src: `${base}1-shot/Emma-frame.png`,   illustration: ill('PatternEm.png') },
     ] as FrameOption[],
     three: [
-      // Add more 3-shot frames here as you create them
-      { id: 'yohann-3', label: 'Yohanns Espeon', src: `${base}3-shots/Yohann-frame.png` },
-      { id: 'marie-3', label: 'Marie Blurry', src: `${base}3-shots/frame-Marie.png` },
-      { id: 'emma-3', label: 'Emma NB', src: `${base}3-shots/frame-Emma.png` },
+      { id: 'yohann-3', label: 'Yohanns Espeon', src: `${base}3-shots/Yohann-frame.png`, illustration: ill('PatternYoh.png') },
+      { id: 'marie-3',  label: 'Marie Blurry',   src: `${base}3-shots/frame-Marie.png`,  illustration: ill('marie-3.png') },
+      { id: 'emma-3',   label: 'Emma NB',         src: `${base}3-shots/frame-Emma.png`,  illustration: ill('PatternEm.png') },
     ] as FrameOption[],
     four: [
-      { id: 'default-4',  label: 'Default',       src: `${base}4-shots/frame.png` },
-      { id: 'mayoma-4',   label: 'MaYoMa',         src: `${base}4-shots/MaYoMa-frame.png` },
-      { id: 'emmawork-4', label: 'Emma At Work',   src: `${base}4-shots/Emma-work.png` },
-      { id: 'yonan-4',    label: 'Yonans Espeon',  src: `${base}4-shots/Yonan-frame.png` },
-      { id: 'marie-4',    label: 'Marie Blurry',   src: `${base}4-shots/Marie-frame.png` },
+      { id: 'emmawork-4', label: 'Emma At Work',  src: `${base}4-shots/Emma-work.png`,  illustration: ill('PatternEm.png') },
+      { id: 'yonan-4',    label: 'Yonans Espeon', src: `${base}4-shots/Yonan-frame.png`, illustration: ill('PatternYoh.png') },
+      { id: 'marie-4',    label: 'Marie Blurry',  src: `${base}4-shots/Marie-frame.png`, illustration: ill('PatternMarie.png') },
     ] as FrameOption[],
   }
 }
@@ -162,7 +160,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
 
               <div className="carousel-slide">
                 <img
-                  src={currentFrame.src}
+                  src={currentFrame.illustration ?? currentFrame.src}
                   alt={currentFrame.label}
                   className="carousel-thumb"
                 />
