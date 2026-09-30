@@ -16,6 +16,18 @@ interface FrameOption {
 
 function makeFrames(base: string) {
   return {
+    one: [
+      { id: 'default-1', label: 'Default',        src: `${base}1-shot/frame-1photo.png` },
+      { id: 'yonan-1',   label: 'Yonans Espeon',  src: `${base}1-shot/Yonan-frame.png` },
+      { id: 'marie-1',   label: 'Marie Blurry',   src: `${base}1-shot/Marie-frame.png` },
+      { id: 'emma-1',    label: 'Emma BN',         src: `${base}1-shot/Emma-frame.png` },
+    ] as FrameOption[],
+    three: [
+      // Add more 3-shot frames here as you create them
+      { id: 'yohann-3', label: 'Yohanns Espeon', src: `${base}3-shots/Yohann-frame.png` },
+      { id: 'marie-3', label: 'Marie Blurry', src: `${base}3-shots/frame-Marie.png` },
+      { id: 'emma-3', label: 'Emma NB', src: `${base}3-shots/frame-Emma.png` },
+    ] as FrameOption[],
     four: [
       { id: 'default-4',  label: 'Default',       src: `${base}4-shots/frame.png` },
       { id: 'mayoma-4',   label: 'MaYoMa',         src: `${base}4-shots/MaYoMa-frame.png` },
@@ -23,17 +35,12 @@ function makeFrames(base: string) {
       { id: 'yonan-4',    label: 'Yonans Espeon',  src: `${base}4-shots/Yonan-frame.png` },
       { id: 'marie-4',    label: 'Marie Blurry',   src: `${base}4-shots/Marie-frame.png` },
     ] as FrameOption[],
-    one: [
-      { id: 'default-1', label: 'Default',        src: `${base}1-shot/frame-1photo.png` },
-      { id: 'yonan-1',   label: 'Yonans Espeon',  src: `${base}1-shot/Yonan-frame.png` },
-      { id: 'marie-1',   label: 'Marie Blurry',  src: `${base}1-shot/Marie-frame.png` },
-    ] as FrameOption[],
   }
 }
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {
-  const { four: FRAMES_4, one: FRAMES_1 } = makeFrames(import.meta.env.BASE_URL)
-  const frames = photoCount === 1 ? FRAMES_1 : FRAMES_4
+  const { one: FRAMES_1, three: FRAMES_3, four: FRAMES_4 } = makeFrames(import.meta.env.BASE_URL)
+  const frames = photoCount === 1 ? FRAMES_1 : photoCount === 3 ? FRAMES_3 : FRAMES_4
   const [frameIndex, setFrameIndex] = useState(0)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [isCompositing, setIsCompositing] = useState(false)

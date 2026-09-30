@@ -3,48 +3,58 @@
  * -------------
  * Composites captured photos into a frame PNG.
  *
- * Canvas size: 1200 × 1500 px
- * Bottom strip (y=1200 → y=1500, 300px tall) is free for frame decoration.
- *
- * Slot layouts (centred within the 1200×1200 photo area):
- *   1 photo  — one large centred square
- *   2 photos — two side-by-side, centred vertically
- *   3 photos — one centred on top row, two on bottom row
- *   4 photos — 2×2 grid
+ * Layouts:
+ *   1 photo  — 1200×1500, one large centred square
+ *   3 photos — 600×2200, vertical strip (matches 3-shot frames)
+ *   4 photos — 1200×1500, 2×2 grid
  */
 
-export const CANVAS_W = 1200
-export const CANVAS_H = 1500
-
-// Pixel gap between photos and from the edges of the photo area
-const GAP = 40
-const AREA = 1200   // photo area height (top portion of canvas)
+// Canvas dimensions per photo count
+const CANVAS_SIZES: Record<number, [number, number]> = {
+  1: [1200, 1500],
+  3: [600,  2200],
+  4: [1200, 1500],
+}
 
 // Slot sets per photo count — (x, y, w, h)
+// For 3-shot: matches the Yohann-frame exactly (600×2200, slots 600×570)
 const SLOT_LAYOUTS: Record<number, [number, number, number, number][]> = {
   1: (() => {
-    const size = AREA - GAP * 2           // 1120×1120
-    const x = (CANVAS_W - size) / 2       // 40
-    const y = (AREA - size) / 2           // 40
+    const [cw, ] = CANVAS_SIZES[1]
+    const gap = 40
+    const size = cw - gap * 2        // 1120×1120
+    const x = (cw - size) / 2
+    const y = (1200 - size) / 2      // centred in 1200px photo area
     return [[x, y, size, size]]
   })(),
 
+  3: [
+    // x, y, w, h — exact slot positions from the 600×2200 frame
+    [0,   80,   600, 570],
+    [0,  670,   600, 570],
+    [0, 1260,   600, 570],
+  ],
+
   4: (() => {
-    const w = (CANVAS_W - GAP * 3) / 2    // 560
+    const [cw, ] = CANVAS_SIZES[4]
+    const gap = 40
+    const w = (cw - gap * 3) / 2    // 560
     const h = w
-    const rowH = h + GAP
+    const rowH = h + gap
     const totalH = h + rowH
-    const startY = (AREA - totalH) / 2
+    const startY = (1200 - totalH) / 2
     return [
-      [GAP,          startY,        w, h],
-      [GAP * 2 + w,  startY,        w, h],
-      [GAP,          startY + rowH, w, h],
-      [GAP * 2 + w,  startY + rowH, w, h],
+      [gap,          startY,        w, h],
+      [gap * 2 + w,  startY,        w, h],
+      [gap,          startY + rowH, w, h],
+      [gap * 2 + w,  startY + rowH, w, h],
     ]
   })(),
 }
 
-// Keep SLOTS exported for reference (defaults to 4-photo layout)
+// Exported for reference (defaults to 4-photo layout)
+export const CANVAS_W = 1200
+export const CANVAS_H = 1500
 export const SLOTS = SLOT_LAYOUTS[4]
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -69,17 +79,18 @@ export async function composite(
     throw new Error(`Expected ${photoCount} photos, got ${photoDataUrls.length}`)
   }
 
+  // Pick canvas size and slot layout for this photo count
+  const [cw, ch] = CANVAS_SIZES[photoCount] ?? CANVAS_SIZES[4]
+  const slots = SLOT_LAYOUTS[photoCount] ?? SLOT_LAYOUTS[4]
+
   const canvas = document.createElement('canvas')
-  canvas.width = CANVAS_W
-  canvas.height = CANVAS_H
+  canvas.width = cw
+  canvas.height = ch
   const ctx = canvas.getContext('2d')!
 
   // White background
   ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H)
-
-  // Pick the slot layout for this photo count
-  const slots = SLOT_LAYOUTS[photoCount] ?? SLOT_LAYOUTS[4]
+  ctx.fillRect(0, 0, cw, ch)
 
   // Draw each photo into its slot (cover-fit, cropped from centre)
   for (let i = 0; i < photoCount; i++) {
@@ -95,7 +106,7 @@ export async function composite(
 
   // Draw frame on top (transparent holes let photos show through)
   const frame = await loadImage(frameSrc)
-  ctx.drawImage(frame, 0, 0, CANVAS_W, CANVAS_H)
+  ctx.drawImage(frame, 0, 0, cw, ch)
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {

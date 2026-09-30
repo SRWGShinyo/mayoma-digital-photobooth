@@ -1,101 +1,96 @@
 import { useState, useCallback, useEffect } from 'react'
 import { useCamera } from './hooks/useCamera'
 import { usePhotobooth } from './hooks/usePhotobooth'
-import CameraPreview from './components/CameraPreview'
-import Countdown from './components/Countdown'
-import Thumbnails from './components/Thumbnails'
-import Controls, { type PhotoCount } from './components/Controls'
+import { type PhotoCount } from './components/Controls'
+import SelectScreen from './components/SelectScreen'
+import ShootScreen from './components/ShootScreen'
 import ResultPage from './components/ResultPage'
 
-export default function App() {
-  const { devices, selectedDeviceId, selectDevice, videoRef, ready, error, reattach } = useCamera()
-  const { phase, captures, start, reset } = usePhotobooth()
-  const [photoCount, setPhotoCount] = useState<PhotoCount>(4)
+type AppScreen = 'select' | 'shoot' | 'result'
 
-  const isRunning =
-    phase.status === 'countdown' ||
-    phase.status === 'flash'
+export default function App() {
+  const { devices, selectedDeviceId, selectDevice, videoRef, reattach, error } = useCamera()
+  const { phase, captures, start, reset } = usePhotobooth()
+  const [screen, setScreen] = useState<AppScreen>('select')
+  const [photoCount, setPhotoCount] = useState<PhotoCount>(4)
 
   const isFlash = phase.status === 'flash'
 
-  const handleStart = useCallback(() => {
-    if (!videoRef.current || !ready) return
-    start(videoRef.current, photoCount)
-  }, [videoRef, ready, start, photoCount])
-
-  // Re-attach stream to video element whenever the camera screen appears
-  // (on first load and after returning from the result page)
+  // Move to result page when all shots are taken
   useEffect(() => {
-    if (phase.status !== 'idle') return
-    // Small delay to ensure the <video> element is in the DOM after remount
-    const id = setTimeout(() => reattach(), 50)
+    if (phase.status === 'ready') setScreen('result')
+  }, [phase.status])
+
+  // Re-attach camera stream whenever the shoot screen appears
+  useEffect(() => {
+    if (screen !== 'shoot') return
+    const id = setTimeout(() => reattach(), 80)
     return () => clearTimeout(id)
-  }, [phase.status, reattach])
+  }, [screen, reattach])
 
-  // Keyboard shortcuts (only active on camera screen)
+  const handleSelect = useCallback((count: PhotoCount) => {
+    setPhotoCount(count)
+    setScreen('shoot')
+  }, [])
+
+  const handleStart = useCallback(() => {
+    if (!videoRef.current) return
+    start(videoRef.current, photoCount)
+  }, [videoRef, start, photoCount])
+
+  const handleBack = useCallback(() => {
+    reset()
+    setScreen('select')
+  }, [reset])
+
+  const handleRetake = useCallback(() => {
+    reset()
+    setScreen('select')
+  }, [reset])
+
+  // Escape key cancels shoot and goes back to select
   useEffect(() => {
-    if (phase.status === 'ready') return
+    if (screen !== 'shoot') return
     const handler = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !isRunning) {
-        e.preventDefault()
-        handleStart()
-      }
-      if (e.code === 'Escape' && isRunning) {
-        reset()
-      }
+      if (e.code === 'Escape') handleBack()
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [handleStart, isRunning, reset, phase.status])
+  }, [screen, handleBack])
 
-  // Show result page once all shots are taken
-  if (phase.status === 'ready') {
-    return <ResultPage captures={captures} photoCount={photoCount} onRetake={reset} />
+  if (screen === 'select') {
+    return (
+      <>
+        {error && <div className="error-banner">⚠️ {error}</div>}
+        <SelectScreen
+          devices={devices}
+          selectedDeviceId={selectedDeviceId}
+          onSelectDevice={selectDevice}
+          onSelect={handleSelect}
+        />
+      </>
+    )
   }
 
+  if (screen === 'shoot') {
+    return (
+      <ShootScreen
+        ref={videoRef}
+        phase={phase}
+        photoCount={photoCount}
+        isFlash={isFlash}
+        onBack={handleBack}
+        onStart={handleStart}
+      />
+    )
+  }
+
+  // screen === 'result'
   return (
-    <div className="app">
-      <header className="header">
-        <h1 className="title">📷 Digital Photobooth</h1>
-      </header>
-
-      {error && (
-        <div className="error-banner">⚠️ {error}</div>
-      )}
-
-      <main className="main">
-        <div className="preview-area">
-          <CameraPreview ref={videoRef} isFlash={isFlash} photoCount={photoCount} />
-
-          {phase.status === 'countdown' && (
-            <Countdown
-              shotIndex={phase.shotIndex}
-              secondsLeft={phase.secondsLeft}
-              photoCount={photoCount}
-            />
-          )}
-        </div>
-
-        <aside className="sidebar">
-          <Controls
-            devices={devices}
-            selectedDeviceId={selectedDeviceId}
-            onSelectDevice={selectDevice}
-            photoCount={photoCount}
-            onSelectPhotoCount={setPhotoCount}
-            onStart={handleStart}
-            disabled={isRunning || !ready}
-          />
-
-          <Thumbnails captures={captures} photoCount={photoCount} />
-
-          <p className="hint">
-            {isRunning
-              ? 'Press Esc to cancel'
-              : 'Press Space or click "Take Photos" to start'}
-          </p>
-        </aside>
-      </main>
-    </div>
+    <ResultPage
+      captures={captures}
+      photoCount={photoCount}
+      onRetake={handleRetake}
+    />
   )
 }
