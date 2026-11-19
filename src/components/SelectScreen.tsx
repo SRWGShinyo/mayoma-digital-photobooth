@@ -13,7 +13,7 @@ const OPTIONS: { count: PhotoCount; label: string; description: string; frame: s
   {
     count: 1,
     label: '1 Photo',
-    description: 'One large portrait',
+    description: 'One large portraite',
     frame: `${base}1-shot/frame-1photo.png`,
   },
   {
