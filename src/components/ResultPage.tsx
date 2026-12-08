@@ -38,16 +38,22 @@ function makeFrames(base: string) {
       { id: 'yonan-1',  label: 'Yonans Espeon', src: `${base}1-shot/Yonan-frame.png`,  illustration: ill('PatternYoh.png'), tag: 'Pokemon' },
       { id: 'marie-1',  label: 'Marie Blurry',  src: `${base}1-shot/Marie-frame.png`,  illustration: ill('PatternMarie.png'), tag: 'Cherry' },
       { id: 'emma-1',   label: 'Emma BN',        src: `${base}1-shot/Emma-frame.png`,   illustration: ill('PatternEm.png'), tag: 'Chick' },
+      { id: 'endoy-2026-party-V1', label: 'DPE 2026 EoY Party 1', src: `${base}1-shot/DPE_1_Vert.png`, illustration: ill('PatternDPEGreen.png'), tag:'dpe-2026' },
+      { id: 'endoy-2026-party-R1', label: 'DPE 2026 EoY Party 2', src: `${base}1-shot/DPE_1_Rouge.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' }
     ] as FrameOption[],
     three: [
       { id: 'yohann-3', label: 'Yohanns Espeon', src: `${base}3-shots/Yohann-frame.png`, illustration: ill('PatternYoh.png'), tag: 'Pokemon' },
       { id: 'marie-3',  label: 'Marie Blurry',   src: `${base}3-shots/frame-Marie.png`,  illustration: ill('marie-3.png'), tag: 'Cherry' },
       { id: 'emma-3',   label: 'Emma NB',         src: `${base}3-shots/frame-Emma.png`,  illustration: ill('PatternEm.png'), tag: 'Chick'  },
+      { id: 'endoy-2026-party-V3', label: 'DPE 2026 EoY Party 1', src: `${base}3-shots/DPE_3_Vert.png`, illustration: ill('PatternDPEGreen.png'), tag:'dpe-2026' },
+      { id: 'endoy-2026-party-R3', label: 'DPE 2026 EoY Party 2', src: `${base}3-shots/DPE_3_Rouge.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' }
     ] as FrameOption[],
     four: [
       { id: 'emmawork-4', label: 'Emma At Work',  src: `${base}4-shots/Emma-work.png`,  illustration: ill('PatternEm.png'), tag: 'Chick'  },
       { id: 'yonan-4',    label: 'Yonans Espeon', src: `${base}4-shots/Yonan-frame.png`, illustration: ill('PatternYoh.png'), tag: 'Pokemon' },
       { id: 'marie-4',    label: 'Marie Blurry',  src: `${base}4-shots/Marie-frame.png`, illustration: ill('PatternMarie.png'), tag: 'Cherry' },
+      { id: 'endoy-2026-party-V4', label: 'DPE 2026 EoY Party 1', src: `${base}4-shots/DPE_4_Vert.png`, illustration: ill('PatternDPEGreen.png'), tag:'dpe-2026' },
+      { id: 'endoy-2026-party-R4', label: 'DPE 2026 EoY Party 2', src: `${base}4-shots/DPE_4_Rouge.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' }
     ] as FrameOption[],
   }
 }
