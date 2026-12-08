@@ -8,7 +8,7 @@
 | **Used by** | The original look of the whole app. The home screen and the result page use it in this theme. The shoot screen always uses it |
 | **Opposite theme** | [`christmas-burgundy-gold.md`](christmas-burgundy-gold.md) |
 
-> **For an AI or a human:** to activate this theme (for example to go back from Christmas), do **Step 1** and **Step 2** below, then **Step 3** to check.
+> **For an AI or a human:** to activate this theme (for example to go back from Christmas), do **Step 1** to **Step 3** below, then **Step 4** to check.
 > Nothing else in the project needs to change. No React/TSX file is touched.
 
 ---
@@ -260,7 +260,20 @@ for path in FILES:
 
 ---
 
-## Step 3: Verify
+## Step 3: Phone browser bar color
+
+**File:** `index.html`. Set this line in `<head>` (it is outside the CSS block, so it is easy to forget):
+
+```html
+<meta name="theme-color" content="#0f0f1a" />
+```
+
+It must equal this theme's `--bg` (`#0f0f1a`). With the CSS block from Step 1, the page canvas (`html, body, #root`) already uses `var(--bg)`,
+because the Christmas override `html, body, #root { background: #3A010A; }` lives inside the replaced region and disappears with it.
+
+---
+
+## Step 4: Verify
 
 1. `npm run build` completes with no errors.
 2. `npm run dev`, open the home screen and check:
@@ -274,6 +287,6 @@ for path in FILES:
 
 ## Notes
 
-- This is the app's original look, before the Christmas theme was added. Git history also has it: the last commit before the theme change contains this exact CSS and the original PNGs (`git checkout <commit> -- src/index.css public/1-shot/frame-1photo.png public/3-shots/preview.png public/4-shots/frame.png`). This file exists so it can be restored without relying on git.
+- This is the app's original look, before the Christmas theme was added. Git history also has it: commit `ce46f19` (the last one before the Christmas theme) contains this exact CSS and the original PNGs (`git checkout ce46f19 -- src/index.css public/1-shot/frame-1photo.png public/3-shots/preview.png public/4-shots/frame.png`). This file exists so it can be restored without relying on git.
 - The "Digital Photobooth / Replace with your Figma frame export" cream box in the 1-photo and 4-photo previews is placeholder art from the original images.
 - This theme is **not deployed** until you run `npm run deploy` (the site is built from `src/` and `public/`; this `App_Themes/` folder is documentation only and is never shipped).

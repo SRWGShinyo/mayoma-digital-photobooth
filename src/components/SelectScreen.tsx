@@ -1,10 +1,13 @@
 import { type PhotoCount } from './Controls'
+import { type CameraAccess } from '../hooks/useCamera'
 
 interface SelectScreenProps {
   devices: { deviceId: string; label: string }[]
   selectedDeviceId: string | null
   onSelectDevice: (id: string) => void
   onSelect: (count: PhotoCount) => void
+  cameraAccess: CameraAccess
+  onEnableCamera: () => void
 }
 
 const base = import.meta.env.BASE_URL
@@ -35,6 +38,8 @@ export default function SelectScreen({
   selectedDeviceId,
   onSelectDevice,
   onSelect,
+  cameraAccess,
+  onEnableCamera,
 }: SelectScreenProps) {
   return (
     <div className="select-screen">
@@ -42,6 +47,13 @@ export default function SelectScreen({
         <h1 className="select-title">📷 Digital Photobooth</h1>
         <p className="select-subtitle">Choose your layout to get started</p>
       </header>
+
+      {/* Only shown while the camera has not been allowed */}
+      {cameraAccess === 'denied' && (
+        <button className="btn btn-enable-camera" onClick={onEnableCamera}>
+          📷 Enable camera
+        </button>
+      )}
 
       {/* Camera selector */}
       {devices.length > 1 && (

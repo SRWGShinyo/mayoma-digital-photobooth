@@ -1,6 +1,7 @@
-import { forwardRef, useEffect } from 'react'
+import { forwardRef, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { type PhotoCount } from './Controls'
 import { type BoothPhase } from '../hooks/usePhotobooth'
+import { getSlotAspect } from '../compositor'
 
 interface ShootScreenProps {
   phase: BoothPhase
@@ -10,12 +11,95 @@ interface ShootScreenProps {
   onStart: () => void
 }
 
+interface Size { w: number; h: number }
+
+/**
+ * Where to draw the video and the crop guide so the guide shows EXACTLY what
+ * ends up in the final picture.
+ *
+ * The final picture is the largest centred crop of the camera frame that has
+ * the photo slot's aspect ratio (see compositor.ts). We:
+ *   1. compute that crop in camera pixels,
+ *   2. scale the video so the whole crop fits on screen (and the video still
+ *      covers the screen when it can). On a portrait phone this shrinks the
+ *      video a little instead of letting the crop run off the screen edges.
+ */
+function getGuideGeometry(video: Size, screen: Size, slotAspect: number) {
+  const videoAspect = video.w / video.h
+  const crop: Size = videoAspect >= slotAspect
+    ? { w: video.h * slotAspect, h: video.h }
+    : { w: video.w, h: video.w / slotAspect }
+
+  const cover = Math.max(screen.w / video.w, screen.h / video.h)
+  const fit   = Math.min(screen.w / crop.w,  screen.h / crop.h)
+  const scale = Math.min(cover, fit)
+
+  return {
+    videoStyle: {
+      width:  video.w * scale,
+      height: video.h * scale,
+      left:   (screen.w - video.w * scale) / 2,
+      top:    (screen.h - video.h * scale) / 2,
+    },
+    guideStyle: { width: crop.w * scale, height: crop.h * scale },
+  }
+}
+
 /**
  * ShootScreen — full-screen camera feed with auto-start countdown.
  * The <video> element is forwarded from App via CameraPreview ref.
  */
 const ShootScreen = forwardRef<HTMLVideoElement, ShootScreenProps>(
   ({ phase, photoCount, isFlash, onBack, onStart }, ref) => {
+
+    // We need our own handle on the <video> and the container to measure them,
+    // while still forwarding the ref to App (which uses it to take the photos).
+    const rootRef = useRef<HTMLDivElement>(null)
+    const videoEl = useRef<HTMLVideoElement | null>(null)
+    const setVideoRef = useCallback((el: HTMLVideoElement | null) => {
+      videoEl.current = el
+      if (typeof ref === 'function') ref(el)
+      else if (ref) (ref as React.MutableRefObject<HTMLVideoElement | null>).current = el
+    }, [ref])
+
+    const [videoSize, setVideoSize]   = useState<Size | null>(null)
+    const [screenSize, setScreenSize] = useState<Size | null>(null)
+
+    // Camera resolution — known once metadata loads, and again if the phone rotates
+    useEffect(() => {
+      const v = videoEl.current
+      if (!v) return
+      const read = () => {
+        if (v.videoWidth > 0 && v.videoHeight > 0) {
+          setVideoSize({ w: v.videoWidth, h: v.videoHeight })
+        }
+      }
+      read()
+      v.addEventListener('loadedmetadata', read)
+      v.addEventListener('resize', read)
+      return () => {
+        v.removeEventListener('loadedmetadata', read)
+        v.removeEventListener('resize', read)
+      }
+    }, [])
+
+    // Screen size — real size of the container (handles phone browser bars and rotation)
+    useEffect(() => {
+      const root = rootRef.current
+      if (!root) return
+      const read = () => setScreenSize({ w: root.clientWidth, h: root.clientHeight })
+      read()
+      const ro = new ResizeObserver(read)
+      ro.observe(root)
+      return () => ro.disconnect()
+    }, [])
+
+    const geometry = videoSize && screenSize
+      ? getGuideGeometry(videoSize, screenSize, getSlotAspect(photoCount))
+      : null
+    const videoStyle: CSSProperties | undefined = geometry
+      ? { ...geometry.videoStyle, position: 'absolute', objectFit: 'fill' }
+      : undefined
 
     // Auto-start after a short "get ready" delay when screen mounts
     useEffect(() => {
@@ -29,11 +113,12 @@ const ShootScreen = forwardRef<HTMLVideoElement, ShootScreenProps>(
       : -1
 
     return (
-      <div className="shoot-screen">
+      <div className="shoot-screen" ref={rootRef}>
         {/* Full-screen video */}
         <video
-          ref={ref}
+          ref={setVideoRef}
           className="shoot-video"
+          style={videoStyle}
           autoPlay
           playsInline
           muted
@@ -42,9 +127,9 @@ const ShootScreen = forwardRef<HTMLVideoElement, ShootScreenProps>(
         {/* Flash */}
         {isFlash && <div className="preview-flash" />}
 
-        {/* Crop guide — always visible */}
+        {/* Crop guide — always visible. Sized to the exact area of the final picture. */}
         <div className="crop-guide">
-          <div className="crop-guide-box">
+          <div className="crop-guide-box" style={geometry?.guideStyle}>
             <span className="crop-guide-label">
               {photoCount === 1 ? 'Your photo' : `Photo × ${photoCount}`}
             </span>

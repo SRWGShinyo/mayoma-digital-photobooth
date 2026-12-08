@@ -301,6 +301,21 @@ html, body, #root {
 }
 .btn-shoot:not(:disabled):hover { opacity: 0.85; }
 
+/* "Enable camera" — only rendered while camera access is off (SelectScreen).
+   Uses --gold / --bg so it follows whichever theme is active. */
+.btn-enable-camera {
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 1rem;
+  padding: 12px 24px;
+  border-radius: 999px;
+}
+.btn-enable-camera:hover { opacity: 0.85; }
+.btn-enable-camera:focus-visible {
+  outline: 3px solid var(--gold-bright, var(--gold));
+  outline-offset: 2px;
+}
+
 /* ── Result page ─────────────────────────────────────────────────────────── */
 .result-page {
   display: flex;
@@ -642,6 +657,12 @@ html, body, #root {
    variables are scoped to those two screens only, so the shoot screen keeps
    its current colors. This whole region (down to the "Shoot screen" comment)
    is what gets swapped when changing theme — see App_Themes/. */
+
+/* The page canvas behind the screens. On iPhones Safari paints it in the
+   status-bar / Dynamic Island area and when the page is pulled down, so it must
+   match the theme background (same value as --bg below). */
+html, body, #root { background: #3A010A; }
+
 .select-screen,
 .result-page {
   --bg:           #3A010A;  /* page background */

@@ -9,7 +9,7 @@ import ResultPage from './components/ResultPage'
 type AppScreen = 'select' | 'shoot' | 'result'
 
 export default function App() {
-  const { devices, selectedDeviceId, selectDevice, videoRef, reattach, error } = useCamera()
+  const { devices, selectedDeviceId, selectDevice, videoRef, reattach, error, access, requestCamera } = useCamera()
   const { phase, captures, start, reset } = usePhotobooth()
   const [screen, setScreen] = useState<AppScreen>('select')
   const [photoCount, setPhotoCount] = useState<PhotoCount>(4)
@@ -67,6 +67,8 @@ export default function App() {
           selectedDeviceId={selectedDeviceId}
           onSelectDevice={selectDevice}
           onSelect={handleSelect}
+          cameraAccess={access}
+          onEnableCamera={requestCamera}
         />
       </>
     )

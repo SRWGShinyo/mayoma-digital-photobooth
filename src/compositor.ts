@@ -52,6 +52,15 @@ const SLOT_LAYOUTS: Record<number, [number, number, number, number][]> = {
   })(),
 }
 
+/**
+ * Width / height of a photo slot, i.e. the shape the final picture is cropped to.
+ * The shoot screen uses it to draw a guide that matches the real crop.
+ */
+export function getSlotAspect(photoCount: number): number {
+  const [, , w, h] = (SLOT_LAYOUTS[photoCount] ?? SLOT_LAYOUTS[4])[0]
+  return w / h
+}
+
 // Exported for reference (defaults to 4-photo layout)
 export const CANVAS_W = 1200
 export const CANVAS_H = 1500

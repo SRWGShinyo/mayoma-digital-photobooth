@@ -8,7 +8,7 @@
 | **Not affected** | Shoot screen (full-screen camera view). It keeps the default look |
 | **Opposite theme** | [`default-dark-purple.md`](default-dark-purple.md) |
 
-> **For an AI or a human:** to activate this theme, do **Step 1**, **Step 2** and **Step 3** below, then **Step 4** to check.
+> **For an AI or a human:** to activate this theme, do **Step 1** to **Step 4** below, then **Step 5** to check.
 > Nothing else in the project needs to change. No React/TSX file is touched.
 
 ---
@@ -66,7 +66,7 @@ up to, but **not including**, the line
 /* ── Shoot screen (full-screen) ──────────────────────────────────────────── */
 ```
 
-**Replace it with exactly this** (it contains the home screen, the result page and the star shower):
+**Replace it with exactly this** (it contains the page-canvas color, the home screen, the result page and the star shower):
 
 <!-- CSS-BLOCK-START -->
 ```css
@@ -75,6 +75,12 @@ up to, but **not including**, the line
    variables are scoped to those two screens only, so the shoot screen keeps
    its current colors. This whole region (down to the "Shoot screen" comment)
    is what gets swapped when changing theme — see App_Themes/. */
+
+/* The page canvas behind the screens. On iPhones Safari paints it in the
+   status-bar / Dynamic Island area and when the page is pulled down, so it must
+   match the theme background (same value as --bg below). */
+html, body, #root { background: #3A010A; }
+
 .select-screen,
 .result-page {
   --bg:           #3A010A;  /* page background */
@@ -390,7 +396,21 @@ How the star shower works (so it can be tuned): two pseudo-elements per screen (
 
 ---
 
-## Step 4: Verify
+## Step 4: Phone browser bar color
+
+**File:** `index.html`. Set this line in `<head>` (it is outside the CSS block, so it is easy to forget):
+
+```html
+<meta name="theme-color" content="#3A010A" />
+```
+
+Why: on iPhones the area behind the status bar / Dynamic Island and the "pull down" area show the **page canvas** (`html, body, #root`), not the screen's own background.
+If that canvas has a different color from the theme, a strip of the old color appears at the top of the screen.
+The CSS block above already sets `html, body, #root { background: #3A010A; }`. The `theme-color` meta tag does the same for browsers that read it. Both values must equal the theme's `--bg`.
+
+---
+
+## Step 5: Verify
 
 1. `npm run build` completes with no errors.
 2. `npm run dev`, open the home screen and check:
@@ -401,6 +421,7 @@ How the star shower works (so it can be tuned): two pseudo-elements per screen (
    - If several cameras are connected: the dropdown is burgundy with a gold arrow. (It only shows when more than one camera is detected.)
    - Faint gold stars slowly fall in the background. They are **behind** the cards, never in front of them.
    - Take photos to reach the result page: burgundy background, burgundy sections, gold selected-frame border, gold "Save PNG" button, falling stars behind the panels.
+   - On a phone (or the browser's mobile emulation), pull the page down or look above the title: no purple/navy strip, only burgundy.
    - Go to the shoot screen: it must look **unchanged** (black camera view).
 
 ## Notes

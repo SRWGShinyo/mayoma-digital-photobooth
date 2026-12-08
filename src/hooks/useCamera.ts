@@ -5,6 +5,9 @@ export interface CameraDevice {
   label: string
 }
 
+// 'checking' = first permission request still pending, so no "Enable camera" button yet
+export type CameraAccess = 'checking' | 'granted' | 'denied'
+
 export interface UseCameraReturn {
   devices: CameraDevice[]
   selectedDeviceId: string | null
@@ -13,6 +16,34 @@ export interface UseCameraReturn {
   ready: boolean
   error: string | null
   reattach: () => void
+  access: CameraAccess
+  requestCamera: () => void
+}
+
+/**
+ * Turns a getUserMedia failure into something a guest can act on.
+ * A browser that remembers "Don't Allow" refuses silently, and no button in the page
+ * can override that. The only way out is the browser's own site settings.
+ */
+function describeCameraError(err: unknown): string {
+  const name = (err as DOMException | undefined)?.name
+
+  // No mediaDevices at all = page is not served over https (or an in-app browser blocks it)
+  if (!window.isSecureContext || !navigator.mediaDevices) {
+    return 'The camera needs a secure page. Open this site with https:// in Safari or Chrome (not inside another app).'
+  }
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+    return 'No camera found on this device.'
+  }
+  if (name === 'NotReadableError' || name === 'AbortError') {
+    return 'The camera is being used by another app. Close it and tap "Enable camera" again.'
+  }
+  if (name === 'NotAllowedError' || name === 'SecurityError') {
+    return 'The camera is blocked for this site, and your browser remembers that choice, so this button cannot ask again. '
+      + 'iPhone: tap "aA" in the address bar, then Website Settings, then Camera, then Allow, and reload. '
+      + 'Android: tap the lock icon in the address bar, then Permissions, then Camera, then Allow, and reload.'
+  }
+  return 'Could not access the camera. Check your browser settings, then tap "Enable camera".'
 }
 
 export function useCamera(): UseCameraReturn {
@@ -20,6 +51,7 @@ export function useCamera(): UseCameraReturn {
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [access, setAccess] = useState<CameraAccess>('checking')
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
 
@@ -28,6 +60,8 @@ export function useCamera(): UseCameraReturn {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true })
       stream.getTracks().forEach(t => t.stop()) // just for permission, stop immediately
+      setAccess('granted')
+      setError(null)
 
       const all = await navigator.mediaDevices.enumerateDevices()
       const videoDevices = all
@@ -44,7 +78,8 @@ export function useCamera(): UseCameraReturn {
         setError('No camera found on this device.')
       }
     } catch (err) {
-      setError('Camera permission denied. Please allow camera access and reload.')
+      setAccess('denied')
+      setError(describeCameraError(err))
       console.error(err)
     }
   }, [])
@@ -119,5 +154,8 @@ export function useCamera(): UseCameraReturn {
     setSelectedDeviceId(deviceId)
   }, [])
 
-  return { devices, selectedDeviceId, selectDevice, videoRef, ready, error, reattach }
+  return {
+    devices, selectedDeviceId, selectDevice, videoRef, ready, error, reattach,
+    access, requestCamera: enumerateDevices,
+  }
 }
