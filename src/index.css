@@ -638,6 +638,31 @@ html, body, #root {
 }
 
 /* ── Select screen ───────────────────────────────────────────────────────── */
+/* Christmas theme — applies to the home screen AND the result page. The
+   variables are scoped to those two screens only, so the shoot screen keeps
+   its current colors. This whole region (down to the "Shoot screen" comment)
+   is what gets swapped when changing theme — see App_Themes/. */
+.select-screen,
+.result-page {
+  --bg:           #3A010A;  /* page background */
+  --card:         #52101C;  /* cards */
+  --card-hover:   #611926;  /* cards on hover */
+  --preview:      #2A0007;  /* photo zones in previews */
+  --border:       #7A2F3C;  /* card + camera list border */
+  --text:         #FBF4E4;  /* main title, card titles */
+  --text-soft:    #D8B8AE;  /* subtitle, card captions */
+  --text-muted:   #B58E88;  /* "CAMERA", hint line */
+  --gold:         #E3B56A;  /* accents */
+  --gold-bright:  #F3CB86;  /* selected + focus */
+
+  /* Needed for the falling stars (see "Star shower" below): own stacking
+     context so the stars sit above the background but below the content,
+     and overflow hidden so they never leak out of the screen. */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
 .select-screen {
   min-height: 100vh;
   background: var(--bg);
@@ -663,7 +688,30 @@ html, body, #root {
 .select-subtitle {
   margin-top: 8px;
   font-size: 1rem;
-  color: var(--muted);
+  color: var(--text-soft);
+}
+
+.select-screen .control-label { color: var(--text-muted); }
+
+/* Camera dropdown: card background, border color, light text, gold arrow */
+.select-screen .select {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23E3B56A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.select-screen .select option { background: var(--card); color: var(--text); }
+.select-screen .select:hover { border-color: var(--gold); }
+.select-screen .select:focus { border-color: var(--gold-bright); }
+.select-screen .select:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 2px;
 }
 
 .select-camera {
@@ -682,7 +730,7 @@ html, body, #root {
 }
 
 .select-option {
-  background: var(--surface);
+  background: var(--card);
   border: 2px solid var(--border);
   border-radius: 16px;
   padding: 20px;
@@ -692,16 +740,25 @@ html, body, #root {
   align-items: center;
   gap: 16px;
   cursor: pointer;
-  transition: border-color 0.15s, transform 0.1s;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+              box-shadow 0.2s ease, transform 0.2s ease;
 }
-.select-option:hover,
-.select-option:focus-visible {
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  outline: none;
-}
-.select-option:active {
+.select-option:hover {
   border-color: var(--gold);
+  background: var(--card-hover);
+  box-shadow: 0 0 0 1px #E3B56A, 0 8px 24px rgba(227, 181, 106, 0.25);
+  transform: translateY(-3px);
+}
+.select-option:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 2px;
+  background: var(--card-hover);
+  transform: translateY(-3px);
+}
+/* selected / pressed */
+.select-option:active,
+.select-option[aria-pressed="true"] {
+  border: 2px solid var(--gold-bright);
   transform: translateY(-1px);
 }
 
@@ -711,7 +768,7 @@ html, body, #root {
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--border);
-  background: var(--surface2);
+  background: var(--preview);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -742,13 +799,80 @@ html, body, #root {
 
 .select-option-desc {
   font-size: 0.82rem;
-  color: var(--muted);
+  color: var(--text-soft);
 }
 
 .select-hint {
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--text-muted);
   text-align: center;
+}
+
+/* ── Christmas: result page ──────────────────────────────────────────────── */
+/* The result page is styled with the generic variables (--surface, --muted,
+   --accent…), so we remap those to the Christmas palette here. */
+.result-page {
+  --surface:  var(--card);
+  --surface2: var(--preview);
+  --muted:    var(--text-muted);
+  --accent:   var(--gold);
+  background: var(--bg);
+}
+.result-page .carousel-arrow:hover:not(:disabled) { color: var(--bg); }
+.result-page .carousel-thumb { border-color: var(--gold); }
+.result-page .email-input:focus { border-color: var(--gold-bright); }
+.result-page .btn-download {
+  background: var(--gold);
+  color: var(--bg);
+}
+.result-page .btn:focus-visible,
+.result-page .carousel-arrow:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+/* ── Christmas: star shower ──────────────────────────────────────────────── */
+/* Two layers of falling stars (::before big + slow, ::after smaller + faster)
+   drawn from a seamless 512×512 tile (src/assets/christmas/star-tile.png).
+   z-index -1 inside the isolated stacking context = above the page
+   background, behind every card / frame. Only `transform` is animated, so it
+   stays smooth. Each layer moves by exactly one tile height per loop, which is
+   why the loop has no visible jump. */
+.select-screen::before,
+.select-screen::after,
+.result-page::before,
+.result-page::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -512px;       /* start above the screen so the top is always covered */
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("./assets/christmas/star-tile.png");
+  background-repeat: repeat;
+  will-change: transform;
+}
+.select-screen::before,
+.result-page::before {
+  background-size: 512px 512px;
+  opacity: 0.30;
+  animation: christmas-stars-a 40s linear infinite;
+}
+.select-screen::after,
+.result-page::after {
+  background-size: 384px 384px;
+  background-position: 190px 120px;
+  opacity: 0.20;
+  animation: christmas-stars-b 26s linear infinite;
+}
+@keyframes christmas-stars-a { to { transform: translateY(512px); } }
+@keyframes christmas-stars-b { to { transform: translateY(384px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .select-screen::before, .select-screen::after,
+  .result-page::before,   .result-page::after { animation: none; }
 }
 
 /* ── Shoot screen (full-screen) ──────────────────────────────────────────── */
