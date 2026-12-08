@@ -6,6 +6,6 @@ export default defineConfig(({ command }): UserConfig => ({
   // In dev, use '/' so local assets resolve normally.
   // In production build, use the full GitHub Pages path.
   base: command === 'build'
-    ? '/yohann-degli-esposti-ibm/ibm-digital-photobooh/'
+    ? '/mayoma-digital-photobooth/'
     : '/',
 }))
