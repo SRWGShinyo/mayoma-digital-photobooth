@@ -13,32 +13,49 @@ interface FrameOption {
   label: string
   src: string                // the actual frame PNG used for compositing
   illustration?: string      // optional image shown in the carousel instead of the frame
+  tag?: string               // optional style tag, matched against the ?style= URL parameter
+}
+
+// Reads ?style=Pokemon from the URL (case-insensitive, surrounding quotes ignored)
+function getStyleParam(): string | null {
+  const raw = new URLSearchParams(window.location.search).get('style')
+  const style = raw?.trim().replace(/^["']|["']$/g, '').trim().toLowerCase()
+  return style || null
+}
+
+// When a style is requested, keep only frames with that tag.
+// If nothing matches, fall back to all frames so the page never ends up empty.
+function filterByStyle(frames: FrameOption[], style: string | null): FrameOption[] {
+  if (!style) return frames
+  const matches = frames.filter(f => f.tag?.toLowerCase() === style)
+  return matches.length > 0 ? matches : frames
 }
 
 function makeFrames(base: string) {
   const ill = (name: string) => `${base}illustrations/${name}`
   return {
     one: [
-      { id: 'yonan-1',  label: 'Yonans Espeon', src: `${base}1-shot/Yonan-frame.png`,  illustration: ill('PatternYoh.png') },
-      { id: 'marie-1',  label: 'Marie Blurry',  src: `${base}1-shot/Marie-frame.png`,  illustration: ill('PatternMarie.png') },
-      { id: 'emma-1',   label: 'Emma BN',        src: `${base}1-shot/Emma-frame.png`,   illustration: ill('PatternEm.png') },
+      { id: 'yonan-1',  label: 'Yonans Espeon', src: `${base}1-shot/Yonan-frame.png`,  illustration: ill('PatternYoh.png'), tag: 'Pokemon' },
+      { id: 'marie-1',  label: 'Marie Blurry',  src: `${base}1-shot/Marie-frame.png`,  illustration: ill('PatternMarie.png'), tag: 'Cherry' },
+      { id: 'emma-1',   label: 'Emma BN',        src: `${base}1-shot/Emma-frame.png`,   illustration: ill('PatternEm.png'), tag: 'Chick' },
     ] as FrameOption[],
     three: [
-      { id: 'yohann-3', label: 'Yohanns Espeon', src: `${base}3-shots/Yohann-frame.png`, illustration: ill('PatternYoh.png') },
-      { id: 'marie-3',  label: 'Marie Blurry',   src: `${base}3-shots/frame-Marie.png`,  illustration: ill('marie-3.png') },
-      { id: 'emma-3',   label: 'Emma NB',         src: `${base}3-shots/frame-Emma.png`,  illustration: ill('PatternEm.png') },
+      { id: 'yohann-3', label: 'Yohanns Espeon', src: `${base}3-shots/Yohann-frame.png`, illustration: ill('PatternYoh.png'), tag: 'Pokemon' },
+      { id: 'marie-3',  label: 'Marie Blurry',   src: `${base}3-shots/frame-Marie.png`,  illustration: ill('marie-3.png'), tag: 'Cherry' },
+      { id: 'emma-3',   label: 'Emma NB',         src: `${base}3-shots/frame-Emma.png`,  illustration: ill('PatternEm.png'), tag: 'Chick'  },
     ] as FrameOption[],
     four: [
-      { id: 'emmawork-4', label: 'Emma At Work',  src: `${base}4-shots/Emma-work.png`,  illustration: ill('PatternEm.png') },
-      { id: 'yonan-4',    label: 'Yonans Espeon', src: `${base}4-shots/Yonan-frame.png`, illustration: ill('PatternYoh.png') },
-      { id: 'marie-4',    label: 'Marie Blurry',  src: `${base}4-shots/Marie-frame.png`, illustration: ill('PatternMarie.png') },
+      { id: 'emmawork-4', label: 'Emma At Work',  src: `${base}4-shots/Emma-work.png`,  illustration: ill('PatternEm.png'), tag: 'Chick'  },
+      { id: 'yonan-4',    label: 'Yonans Espeon', src: `${base}4-shots/Yonan-frame.png`, illustration: ill('PatternYoh.png'), tag: 'Pokemon' },
+      { id: 'marie-4',    label: 'Marie Blurry',  src: `${base}4-shots/Marie-frame.png`, illustration: ill('PatternMarie.png'), tag: 'Cherry' },
     ] as FrameOption[],
   }
 }
 
 export default function ResultPage({ captures, photoCount, onRetake }: ResultPageProps) {
   const { one: FRAMES_1, three: FRAMES_3, four: FRAMES_4 } = makeFrames(import.meta.env.BASE_URL)
-  const frames = photoCount === 1 ? FRAMES_1 : photoCount === 3 ? FRAMES_3 : FRAMES_4
+  const allFrames = photoCount === 1 ? FRAMES_1 : photoCount === 3 ? FRAMES_3 : FRAMES_4
+  const frames = filterByStyle(allFrames, getStyleParam())
   const [frameIndex, setFrameIndex] = useState(0)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [isCompositing, setIsCompositing] = useState(false)
