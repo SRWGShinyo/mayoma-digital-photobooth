@@ -33,6 +33,14 @@ export default function FoundersPage({ onBack }: FoundersPageProps) {
           </figure>
         ))}
       </div>
+
+      <blockquote className="founders-quote">
+        <p className="founders-quote-text">
+          Pas besoin d’un photobooth à 900 euros pour immortaliser nos souvenirs,
+          debí tirar más fotos comme l’a dit Benito
+        </p>
+        <footer className="founders-quote-sign">— MaYoMaCrew</footer>
+      </blockquote>
     </div>
   )
 }

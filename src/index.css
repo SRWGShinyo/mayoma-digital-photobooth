@@ -944,10 +944,46 @@ html, body, #root { background: #3A010A; }
 .founder-name { font-size: 1.1rem; font-weight: 700; color: var(--text); }
 .founder-role { font-size: 0.85rem; color: var(--text-soft); }
 
+/* Classic cliché quote: big opening mark, italic text, upright signature */
+.founders-quote {
+  position: relative;
+  max-width: 620px;
+  margin: 8px auto 16px;
+  padding: 36px 24px 0;
+  text-align: center;
+}
+.founders-quote::before {
+  content: "“";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.6;
+}
+.founders-quote-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+.founders-quote-sign {
+  margin-top: 14px;
+  font-style: normal;      /* signature is NOT italic */
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+
 @media (max-width: 600px) {
   .founders-title { font-size: 1.5rem; }
   .founders-list { gap: 20px; }
   .founder { width: 100%; max-width: 320px; }
+  .founders-quote-text { font-size: 1.1rem; }
 }
 
 /* ── Christmas: star shower ──────────────────────────────────────────────── */
