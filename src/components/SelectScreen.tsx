@@ -8,6 +8,7 @@ interface SelectScreenProps {
   onSelect: (count: PhotoCount) => void
   cameraAccess: CameraAccess
   onEnableCamera: () => void
+  onShowFounders: () => void
 }
 
 const base = import.meta.env.BASE_URL
@@ -40,6 +41,7 @@ export default function SelectScreen({
   onSelect,
   cameraAccess,
   onEnableCamera,
+  onShowFounders,
 }: SelectScreenProps) {
   return (
     <div className="select-screen">
@@ -96,6 +98,11 @@ export default function SelectScreen({
       </div>
 
       <p className="select-hint">Frame selection happens after taking photos</p>
+
+      {/* Discreet link, only on this screen */}
+      <button className="founders-link" onClick={onShowFounders}>
+        Meet the founders
+      </button>
     </div>
   )
 }

@@ -131,30 +131,20 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
     }
   }, [])
 
-  // Name field state — optional, defaults to "Event"
-  const [name, setName] = useState('')
-  const nameError =
-    name.length > 0 && !/^[a-zA-Z0-9 ]{2,30}$/.test(name.trim())
-      ? name.trim().length < 2
-        ? 'At least 2 characters'
-        : name.trim().length > 30
-          ? 'Max 30 characters'
-          : 'Letters, numbers and spaces only'
-      : null
-
-  const effectiveName = name.trim() || 'Event'
+  // The file name is no longer chosen by the user
+  const FILE_NAME = 'Event'
   // Phones: open the share sheet ("Save Image" puts the photo in the gallery).
   // PC: keep the normal download.
-  const useShareSheet = canShareToGallery(previewBlob, effectiveName)
+  const useShareSheet = canShareToGallery(previewBlob, FILE_NAME)
 
   const handleSave = () => {
     if (!previewUrl) return
     if (useShareSheet && previewBlob) {
       // Called straight from the tap, no await before it
-      shareToGallery(previewBlob, effectiveName).catch(() => savePng(previewUrl, effectiveName))
+      shareToGallery(previewBlob, FILE_NAME).catch(() => savePng(previewUrl, FILE_NAME))
       return
     }
-    savePng(previewUrl, effectiveName)
+    savePng(previewUrl, FILE_NAME)
   }
 
   return (
@@ -221,25 +211,12 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
 
           {/* Save & retake */}
           <div className="result-section">
-            <div className="control-group">
-              <label htmlFor="save-name" className="control-label">Your name</label>
-              <input
-                id="save-name"
-                className={`email-input ${nameError ? 'input-error' : ''}`}
-                type="text"
-                placeholder="Optional — defaults to Event"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                maxLength={30}
-              />
-              {nameError && <span className="input-error-msg">{nameError}</span>}
-            </div>
             <button
-              className="btn btn-download"
+              className="btn btn-download btn-download-big"
               onClick={handleSave}
-              disabled={!previewUrl || isCompositing || !!nameError}
+              disabled={!previewUrl || isCompositing}
             >
-              {useShareSheet ? '📲 Save to Photos' : '⬇️ Save PNG'}
+              {useShareSheet ? '📲 Save the photo' : '⬇️ Save the photo'}
             </button>
             <button
               className="btn btn-retake"

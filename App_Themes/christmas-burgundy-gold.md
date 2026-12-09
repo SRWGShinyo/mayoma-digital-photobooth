@@ -259,7 +259,6 @@ html, body, #root { background: #3A010A; }
 }
 .result-page .carousel-arrow:hover:not(:disabled) { color: var(--bg); }
 .result-page .carousel-thumb { border-color: var(--gold); }
-.result-page .email-input:focus { border-color: var(--gold-bright); }
 .result-page .btn-download {
   background: var(--gold);
   color: var(--bg);
@@ -268,6 +267,118 @@ html, body, #root { background: #3A010A; }
 .result-page .carousel-arrow:focus-visible {
   outline: 3px solid var(--gold-bright);
   outline-offset: 2px;
+}
+
+/* ── Christmas: "Meet the founders" ──────────────────────────────────────── */
+/* Discreet link at the bottom of the layout selection */
+.founders-link {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 8px 12px;           /* comfortable tap target, still looks small */
+  transition: color 0.2s ease;
+}
+.founders-link:hover { color: var(--gold); }
+.founders-link:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The page itself (same variables, background and stars as the other screens) */
+.founders-page {
+  --bg:           #3A010A;
+  --card:         #52101C;
+  --card-hover:   #611926;
+  --preview:      #2A0007;
+  --border:       #7A2F3C;
+  --text:         #FBF4E4;
+  --text-soft:    #D8B8AE;
+  --text-muted:   #B58E88;
+  --gold:         #E3B56A;
+  --gold-bright:  #F3CB86;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 24px;
+}
+
+.founders-back {
+  align-self: flex-start;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 18px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.founders-back:hover { border-color: var(--gold); background: var(--card-hover); }
+.founders-back:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.founders-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.founders-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.founder {
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 20px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.founder-photo {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  background: var(--preview);
+}
+
+.founder-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.founder-name { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.founder-role { font-size: 0.85rem; color: var(--text-soft); }
+
+@media (max-width: 600px) {
+  .founders-title { font-size: 1.5rem; }
+  .founders-list { gap: 20px; }
+  .founder { width: 100%; max-width: 320px; }
 }
 
 /* ── Christmas: star shower ──────────────────────────────────────────────── */
@@ -280,7 +391,9 @@ html, body, #root { background: #3A010A; }
 .select-screen::before,
 .select-screen::after,
 .result-page::before,
-.result-page::after {
+.result-page::after,
+.founders-page::before,
+.founders-page::after {
   content: "";
   position: absolute;
   left: 0;
@@ -294,13 +407,15 @@ html, body, #root { background: #3A010A; }
   will-change: transform;
 }
 .select-screen::before,
-.result-page::before {
+.result-page::before,
+.founders-page::before {
   background-size: 512px 512px;
   opacity: 0.30;
   animation: christmas-stars-a 40s linear infinite;
 }
 .select-screen::after,
-.result-page::after {
+.result-page::after,
+.founders-page::after {
   background-size: 384px 384px;
   background-position: 190px 120px;
   opacity: 0.20;
@@ -311,7 +426,8 @@ html, body, #root { background: #3A010A; }
 
 @media (prefers-reduced-motion: reduce) {
   .select-screen::before, .select-screen::after,
-  .result-page::before,   .result-page::after { animation: none; }
+  .result-page::before,   .result-page::after,
+  .founders-page::before, .founders-page::after { animation: none; }
 }
 
 ```

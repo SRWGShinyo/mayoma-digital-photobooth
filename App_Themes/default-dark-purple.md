@@ -193,6 +193,103 @@ up to, but **not including**, the line
   text-align: center;
 }
 
+/* ── Default: "Meet the founders" ────────────────────────────────────────── */
+/* Discreet link at the bottom of the layout selection */
+.founders-link {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 8px 12px;           /* comfortable tap target, still looks small */
+  transition: color 0.15s;
+}
+.founders-link:hover { color: var(--text); }
+.founders-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.founders-page {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 24px;
+}
+
+.founders-back {
+  align-self: flex-start;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 18px;
+  transition: border-color 0.15s;
+}
+.founders-back:hover { border-color: var(--accent); }
+.founders-back:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.founders-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.founders-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.founder {
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 20px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.founder-photo {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  background: var(--surface2);
+}
+
+.founder-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.founder-name { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.founder-role { font-size: 0.85rem; color: var(--muted); }
+
+@media (max-width: 600px) {
+  .founders-title { font-size: 1.5rem; }
+  .founders-list { gap: 20px; }
+  .founder { width: 100%; max-width: 320px; }
+}
+
 ```
 <!-- CSS-BLOCK-END -->
 
@@ -287,6 +384,6 @@ because the Christmas override `html, body, #root { background: #3A010A; }` live
 
 ## Notes
 
-- This is the app's original look, before the Christmas theme was added. Git history also has it: commit `ce46f19` (the last one before the Christmas theme) contains this exact CSS and the original PNGs (`git checkout ce46f19 -- src/index.css public/1-shot/frame-1photo.png public/3-shots/preview.png public/4-shots/frame.png`). This file exists so it can be restored without relying on git.
+- This is the app's original look, before the Christmas theme was added. Git history also has it: commit `ce46f19` (the last one before the Christmas theme) contains this CSS (minus the "Meet the founders" section, which was added later) and the original PNGs (`git checkout ce46f19 -- src/index.css public/1-shot/frame-1photo.png public/3-shots/preview.png public/4-shots/frame.png`). This file exists so it can be restored without relying on git.
 - The "Digital Photobooth / Replace with your Figma frame export" cream box in the 1-photo and 4-photo previews is placeholder art from the original images.
 - This theme is **not deployed** until you run `npm run deploy` (the site is built from `src/` and `public/`; this `App_Themes/` folder is documentation only and is never shipped).

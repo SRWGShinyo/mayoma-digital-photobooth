@@ -5,8 +5,9 @@ import { type PhotoCount } from './components/Controls'
 import SelectScreen from './components/SelectScreen'
 import ShootScreen from './components/ShootScreen'
 import ResultPage from './components/ResultPage'
+import FoundersPage from './components/FoundersPage'
 
-type AppScreen = 'select' | 'shoot' | 'result'
+type AppScreen = 'select' | 'shoot' | 'result' | 'founders'
 
 export default function App() {
   const { devices, selectedDeviceId, selectDevice, videoRef, reattach, error, access, requestCamera } = useCamera()
@@ -69,9 +70,14 @@ export default function App() {
           onSelect={handleSelect}
           cameraAccess={access}
           onEnableCamera={requestCamera}
+          onShowFounders={() => setScreen('founders')}
         />
       </>
     )
+  }
+
+  if (screen === 'founders') {
+    return <FoundersPage onBack={() => setScreen('select')} />
   }
 
   if (screen === 'shoot') {
