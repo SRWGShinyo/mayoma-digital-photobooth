@@ -46,7 +46,7 @@ export default function SelectScreen({
   return (
     <div className="select-screen">
       <header className="select-header">
-        <h1 className="select-title">📷 Digital Photobooth</h1>
+        <h1 className="select-title">🎄 Digital Photobooth 🎄</h1>
         <p className="select-subtitle">Choose your layout to get started</p>
       </header>
 

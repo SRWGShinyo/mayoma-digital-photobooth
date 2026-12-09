@@ -150,7 +150,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
   return (
     <div className="result-page">
       <header className="header">
-        <h1 className="title">📷 Digital Photobooth</h1>
+        <h1 className="title">🎄 Digital Photobooth 🎄</h1>
       </header>
 
       <div className="result-layout">
