@@ -125,6 +125,41 @@ export async function composite(
   })
 }
 
+function buildFilename(name: string): string {
+  const date = new Date().toISOString().slice(0, 10)   // 2025-07-15
+  // Sanitise name — replace spaces with hyphens, keep alphanumeric
+  const safeName = name.replace(/\s+/g, '-')
+  return `${safeName}-MaYoMaphotobooth-${date}.png`
+}
+
+/**
+ * True on phones / tablets whose share sheet can take an image file.
+ * The share sheet has "Save Image" (iOS) / "Save to gallery" (Android), which puts
+ * the photo straight into the gallery instead of the Downloads folder.
+ * Desktop browsers are excluded on purpose: a share dialog is worse than a download there.
+ */
+export function canShareToGallery(blob: Blob | null, name = 'Event'): boolean {
+  if (!blob || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false
+  if (!window.matchMedia('(pointer: coarse)').matches) return false     // touch devices only
+  return navigator.canShare({ files: [new File([blob], buildFilename(name), { type: 'image/png' })] })
+}
+
+/**
+ * Opens the system share sheet with the PNG. Returns false if the user closed the sheet.
+ * IMPORTANT: call it directly from the tap handler and pass a blob that is ALREADY loaded.
+ * iOS cancels the share if there is an `await` (e.g. a fetch) between the tap and this call.
+ */
+export async function shareToGallery(blob: Blob, name: string): Promise<boolean> {
+  const file = new File([blob], buildFilename(name), { type: 'image/png' })
+  try {
+    await navigator.share({ files: [file] })
+    return true
+  } catch (err) {
+    if ((err as DOMException).name === 'AbortError') return false   // user closed the sheet
+    throw err                                                       // caller falls back to a download
+  }
+}
+
 /**
  * Save the PNG to disk.
  * Uses the File System Access API (showSaveFilePicker) when available —
@@ -132,10 +167,7 @@ export async function composite(
  * Falls back to a plain <a download> (goes to the browser's default Downloads folder).
  */
 export async function savePng(blobUrl: string, name: string): Promise<string> {
-  const date = new Date().toISOString().slice(0, 10)   // 2025-07-15
-  // Sanitise name — replace spaces with hyphens, keep alphanumeric
-  const safeName = name.replace(/\s+/g, '-')
-  const filename = `${safeName}-MaYoMaphotobooth-${date}.png`
+  const filename = buildFilename(name)
 
   // Modern save-picker (Chrome / Edge on desktop)
   if ('showSaveFilePicker' in window) {

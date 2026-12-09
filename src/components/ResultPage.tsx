@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { composite, savePng } from '../compositor'
+import { composite, savePng, canShareToGallery, shareToGallery } from '../compositor'
 import { type PhotoCount } from './Controls'
 
 interface ResultPageProps {
@@ -64,6 +64,9 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
   const frames = filterByStyle(allFrames, getStyleParam())
   const [frameIndex, setFrameIndex] = useState(0)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  // The composited PNG as a Blob, loaded ahead of time so the share sheet can open
+  // synchronously from the tap (iOS refuses to share after an await).
+  const [previewBlob, setPreviewBlob] = useState<Blob | null>(null)
   const [isCompositing, setIsCompositing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const prevBlobUrl = useRef<string | null>(null)
@@ -102,11 +105,13 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
     setError(null)
 
     composite(captures, currentFrame.src, photoCount)
-      .then(blobUrl => {
+      .then(async blobUrl => {
+        const blob = await fetch(blobUrl).then(r => r.blob())
         if (cancelled) { URL.revokeObjectURL(blobUrl); return }
         if (prevBlobUrl.current) URL.revokeObjectURL(prevBlobUrl.current)
         prevBlobUrl.current = blobUrl
         setPreviewUrl(blobUrl)
+        setPreviewBlob(blob)
         setIsCompositing(false)
       })
       .catch(err => {
@@ -137,9 +142,18 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
           : 'Letters, numbers and spaces only'
       : null
 
+  const effectiveName = name.trim() || 'Event'
+  // Phones: open the share sheet ("Save Image" puts the photo in the gallery).
+  // PC: keep the normal download.
+  const useShareSheet = canShareToGallery(previewBlob, effectiveName)
+
   const handleSave = () => {
     if (!previewUrl) return
-    const effectiveName = name.trim() || 'Event'
+    if (useShareSheet && previewBlob) {
+      // Called straight from the tap, no await before it
+      shareToGallery(previewBlob, effectiveName).catch(() => savePng(previewUrl, effectiveName))
+      return
+    }
     savePng(previewUrl, effectiveName)
   }
 
@@ -225,7 +239,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
               onClick={handleSave}
               disabled={!previewUrl || isCompositing || !!nameError}
             >
-              ⬇️ Save PNG
+              {useShareSheet ? '📲 Save to Photos' : '⬇️ Save PNG'}
             </button>
             <button
               className="btn btn-retake"
