@@ -620,9 +620,14 @@ html, body, #root {
     flex-shrink: 0;
   }
   .result-preview-img {
-    width: 100%;
+    width: auto;           /* keep the image's own proportions */
+    max-width: 100%;
     height: auto;
-    max-height: none;
+    /* Never taller than the visible screen (minus the header and some margin),
+       so a tall 3-photo strip is shown whole instead of 2 screens high.
+       dvh follows Safari's address bar; vh is the fallback for older browsers. */
+    max-height: calc(100vh - 140px);
+    max-height: calc(100dvh - 140px);
   }
   .result-sidebar {
     width: 100%;
