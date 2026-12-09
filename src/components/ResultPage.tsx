@@ -175,11 +175,11 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
         <aside className="result-sidebar">
 
           {/* Frame carousel */}
-          <div className="result-section">
+          <div className="result-section carousel-section">
             <h2 className="result-section-title">Select a frame</h2>
             <div className="carousel">
               <button
-                className="carousel-arrow"
+                className="carousel-arrow carousel-prev"
                 onClick={prev}
                 disabled={frames.length <= 1}
                 aria-label="Previous frame"
@@ -198,7 +198,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
               </div>
 
               <button
-                className="carousel-arrow"
+                className="carousel-arrow carousel-next"
                 onClick={next}
                 disabled={frames.length <= 1}
                 aria-label="Next frame"
