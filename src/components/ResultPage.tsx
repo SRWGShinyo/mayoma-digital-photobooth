@@ -40,8 +40,8 @@ function makeFrames(base: string) {
       { id: 'emma-1',   label: 'Emma BN',        src: `${base}1-shot/Emma-frame.png`,   illustration: ill('PatternEm.png'), tag: 'Chick' },
       { id: 'endoy-2026-party-V1', label: 'DPE 2026 EoY Party 1', src: `${base}1-shot/DPE_1_Vert.png`, illustration: ill('PatternDPEGreen.png') },
       { id: 'endoy-2026-party-R1', label: 'DPE 2026 EoY Party 2', src: `${base}1-shot/DPE_1_Rouge.png`, illustration: ill('PatternDPERed.png') },
-      { id: 'eoy-2026-ibmc-b', label: 'IBM C end of year 2026', src: `${base}1-shot/party_blue_1.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' },
-      { id: 'eoy-2026-ibmc-r', label: 'IBM C end of year 2026', src: `${base}1-shot/party_red_1.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' }
+      { id: 'eoy-2026-ibmc-b', label: 'IBM C end of year 2026', src: `${base}1-shot/party_blue_1.png`, illustration: ill('PatternStar.png'), tag:'dpe-2026' },
+      { id: 'eoy-2026-ibmc-r', label: 'IBM C end of year 2026', src: `${base}1-shot/party_red_1.png`, illustration: ill('PatternRedStar.png'), tag:'dpe-2026' }
 
     ] as FrameOption[],
     three: [
@@ -50,8 +50,8 @@ function makeFrames(base: string) {
       { id: 'emma-3',   label: 'Emma NB',         src: `${base}3-shots/frame-Emma.png`,  illustration: ill('PatternEm.png'), tag: 'Chick'  },
       { id: 'endoy-2026-party-V3', label: 'DPE 2026 EoY Party 1', src: `${base}3-shots/DPE_3_Vert.png`, illustration: ill('PatternDPEGreen.png')},
       { id: 'endoy-2026-party-R3', label: 'DPE 2026 EoY Party 2', src: `${base}3-shots/DPE_3_Rouge.png`, illustration: ill('PatternDPERed.png')},
-      { id: 'eoy-2026-ibmc-b', label: 'IBM C end of year 2026', src: `${base}1-shot/party_blue_3.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' },
-      { id: 'eoy-2026-ibmc-r', label: 'IBM C end of year 2026', src: `${base}1-shot/party_red_3.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' }
+      { id: 'eoy-2026-ibmc-b', label: 'IBM C end of year 2026', src: `${base}1-shot/party_blue_3.png`, illustration: ill('PatternStar.png'), tag:'dpe-2026' },
+      { id: 'eoy-2026-ibmc-r', label: 'IBM C end of year 2026', src: `${base}1-shot/party_red_3.png`, illustration: ill('PatternRedStar.png'), tag:'dpe-2026' }
     ] as FrameOption[],
     four: [
       { id: 'emmawork-4', label: 'Emma At Work',  src: `${base}4-shots/Emma-work.png`,  illustration: ill('PatternEm.png'), tag: 'Chick'  },
@@ -59,8 +59,8 @@ function makeFrames(base: string) {
       { id: 'marie-4',    label: 'Marie Blurry',  src: `${base}4-shots/Marie-frame.png`, illustration: ill('PatternMarie.png'), tag: 'Cherry' },
       { id: 'endoy-2026-party-V4', label: 'DPE 2026 EoY Party 1', src: `${base}4-shots/DPE_4_Vert.png`, illustration: ill('PatternDPEGreen.png') },
       { id: 'endoy-2026-party-R4', label: 'DPE 2026 EoY Party 2', src: `${base}4-shots/DPE_4_Rouge.png`, illustration: ill('PatternDPERed.png') },
-      { id: 'eoy-2026-ibmc-b', label: 'IBM C end of year 2026', src: `${base}1-shot/party_blue_4.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' },
-      { id: 'eoy-2026-ibmc-r', label: 'IBM C end of year 2026', src: `${base}1-shot/party_red_4.png`, illustration: ill('PatternDPERed.png'), tag:'dpe-2026' }
+      { id: 'eoy-2026-ibmc-b', label: 'IBM C end of year 2026', src: `${base}1-shot/party_blue_4.png`, illustration: ill('PatternStar.png'), tag:'dpe-2026' },
+      { id: 'eoy-2026-ibmc-r', label: 'IBM C end of year 2026', src: `${base}1-shot/party_red_4.png`, illustration: ill('PatternRedStar.png'), tag:'dpe-2026' }
     ] as FrameOption[],
   }
 }
