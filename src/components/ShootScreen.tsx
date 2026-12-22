@@ -7,6 +7,7 @@ interface ShootScreenProps {
   phase: BoothPhase
   photoCount: PhotoCount
   isFlash: boolean
+  mirrored: boolean
   onBack: () => void
   onStart: () => void
 }
@@ -50,7 +51,7 @@ function getGuideGeometry(video: Size, screen: Size, slotAspect: number) {
  * The <video> element is forwarded from App via CameraPreview ref.
  */
 const ShootScreen = forwardRef<HTMLVideoElement, ShootScreenProps>(
-  ({ phase, photoCount, isFlash, onBack, onStart }, ref) => {
+  ({ phase, photoCount, isFlash, mirrored, onBack, onStart }, ref) => {
 
     // We need our own handle on the <video> and the container to measure them,
     // while still forwarding the ref to App (which uses it to take the photos).
@@ -101,6 +102,13 @@ const ShootScreen = forwardRef<HTMLVideoElement, ShootScreenProps>(
       ? { ...geometry.videoStyle, position: 'absolute', objectFit: 'fill' }
       : undefined
 
+    // "Get ready…" is only for the very first photo. Once the countdown has begun,
+    // the idle gaps between photos show nothing but the camera.
+    const [hasStarted, setHasStarted] = useState(false)
+    useEffect(() => {
+      if (phase.status !== 'idle') setHasStarted(true)
+    }, [phase.status])
+
     // Auto-start after a short "get ready" delay when screen mounts
     useEffect(() => {
       const id = setTimeout(() => onStart(), 3000)
@@ -117,7 +125,7 @@ const ShootScreen = forwardRef<HTMLVideoElement, ShootScreenProps>(
         {/* Full-screen video */}
         <video
           ref={setVideoRef}
-          className="shoot-video"
+          className={`shoot-video${mirrored ? '' : ' unmirrored'}`}
           style={videoStyle}
           autoPlay
           playsInline
@@ -142,12 +150,15 @@ const ShootScreen = forwardRef<HTMLVideoElement, ShootScreenProps>(
             <div className="shoot-shot-label">
               Photo {phase.shotIndex + 1} / {photoCount}
             </div>
-            <div className="shoot-number">{phase.secondsLeft}</div>
+            {/* key = restart the "pop" animation on every new number */}
+            <div className="shoot-number" key={`${phase.shotIndex}-${phase.secondsLeft}`}>
+              {phase.secondsLeft}
+            </div>
           </div>
         )}
 
         {/* "Get ready" overlay before auto-start */}
-        {phase.status === 'idle' && (
+        {phase.status === 'idle' && !hasStarted && (
           <div className="shoot-getready">
             <p>Get ready…</p>
           </div>
@@ -166,7 +177,7 @@ const ShootScreen = forwardRef<HTMLVideoElement, ShootScreenProps>(
         )}
 
         {/* Back button — only before shooting starts */}
-        {!isRunning && phase.status === 'idle' && (
+        {!isRunning && phase.status === 'idle' && !hasStarted && (
           <button className="shoot-back" onClick={onBack} aria-label="Back">
             ← Back
           </button>

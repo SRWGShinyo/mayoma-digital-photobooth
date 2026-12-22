@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react'
 import { composite, savePng, canShareToGallery, shareToGallery } from '../compositor'
 import { type PhotoCount } from './Controls'
 
@@ -114,6 +114,11 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
     composite(captures, currentFrame.src, photoCount)
       .then(async blobUrl => {
         const blob = await fetch(blobUrl).then(r => r.blob())
+        // Load + decode the picture now, hidden, so it is ready to slide in
+        // the moment it is shown (no half-loaded flash during the animation).
+        const preload = new Image()
+        preload.src = blobUrl
+        await preload.decode().catch(() => undefined)
         if (cancelled) { URL.revokeObjectURL(blobUrl); return }
         if (prevBlobUrl.current) URL.revokeObjectURL(prevBlobUrl.current)
         prevBlobUrl.current = blobUrl
@@ -163,19 +168,24 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
       <div className="result-layout">
         {/* Preview */}
         <div className="result-preview-area">
-          {isCompositing && (
-            <div className="result-compositing">Compositing…</div>
-          )}
-          {!isCompositing && error && (
-            <div className="result-error">❌ {error}</div>
-          )}
-          {!isCompositing && previewUrl && (
-            <img
-              className="result-preview-img"
-              src={previewUrl}
-              alt="Photobooth result"
-            />
-          )}
+          {/* Printer slot: the picture comes out from under it */}
+          <div className="printer-slot" aria-hidden="true" />
+          <div className="print-window">
+            {isCompositing && (
+              <div className="result-compositing">Printing<span className="dots" /></div>
+            )}
+            {!isCompositing && error && (
+              <div className="result-error">❌ {error}</div>
+            )}
+            {!isCompositing && previewUrl && (
+              <img
+                key={previewUrl}   /* new picture = the print animation plays again */
+                className="result-preview-img"
+                src={previewUrl}
+                alt="Photobooth result"
+              />
+            )}
+          </div>
         </div>
 
         {/* Sidebar */}
@@ -194,6 +204,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
 
               <div className="carousel-slide">
                 <img
+                  key={frameIndex}   /* replays the swap animation */
                   src={currentFrame.illustration ?? currentFrame.src}
                   alt={currentFrame.label}
                   className="carousel-thumb"
@@ -243,6 +254,7 @@ export default function ResultPage({ captures, photoCount, onRetake }: ResultPag
                   src={src}
                   alt={`Shot ${i + 1}`}
                   className="result-thumb"
+                  style={{ '--i': i } as CSSProperties}
                 />
               ))}
             </div>

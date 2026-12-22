@@ -342,8 +342,35 @@ html, body, #root {
   background: var(--surface);
   border: 1px solid var(--border);
   display: flex;
+  flex-direction: column;   /* slot on top, picture window below */
+  align-items: stretch;
+}
+
+/* The picture window: the photo is clipped to it, so while it slides down it
+   looks like it comes out from under the slot. */
+.print-window {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* The printer slot: only the centre part of the top edge, not the full width */
+.printer-slot {
+  position: relative;
+  z-index: 2;               /* above the photo, so its shadow falls on the paper */
+  flex-shrink: 0;
+  align-self: center;
+  width: 55%;
+  max-width: 340px;
+  height: 14px;
+  background: linear-gradient(#0b0003, #1d0309);
+  border-bottom: 2px solid var(--gold, #E3B56A);
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
 }
 
 .result-preview-img {
@@ -1111,6 +1138,8 @@ html, body, #root { background: #3A010A; }
   display: block;
   transform: scaleX(-1);
 }
+/* Rear camera on a phone: show it as it is (no selfie mirror) */
+.shoot-video.unmirrored { transform: none; }
 
 .shoot-countdown {
   position: absolute;
@@ -1212,3 +1241,156 @@ html, body, #root { background: #3A010A; }
   .shoot-number { font-size: 7rem; }
 }
 
+
+/* ── Juice: small, cheap animations ──────────────────────────────────────── */
+/* Everything below only animates `transform`, `opacity` and `clip-path`, so it
+   stays light even on a phone. `backwards` fill mode = the animation's first
+   frame applies during the delay, but once it ends the element goes back to its
+   normal CSS (so hover / press effects keep working). */
+
+/* The photo comes out of the slot, wrapped in a white "veil" like an instant
+   print that has not developed yet. The picture is fully loaded and decoded
+   BEFORE it is shown (see ResultPage). One 2.8 s sequence:
+     0 – 48 %   slides down out of the slot, still under the white veil
+     48 – 58 %  white flash (glow around the paper)
+     58 – 85 %  the veil lifts and the picture appears
+     62 – 100 % small bounce when it appears
+   The veil is a filter (`contrast(0) brightness(2)` = pure white), so it covers
+   the photo only and fades away smoothly as the filter goes back to normal.
+   The slot's window clips the paper, so it seems to come out from under the slot. */
+.result-preview-img {
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));   /* resting look = last frame below */
+  animation:
+    print-out    2.8s linear backwards,
+    print-bounce 2.8s linear backwards;
+  will-change: translate, scale, filter;
+}
+@keyframes print-out {
+  0%   { translate: 0 calc(-100% - 30vh); filter: contrast(0) brightness(2) drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+         animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  48%  { translate: 0 0;     filter: contrast(0) brightness(2) drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+         animation-timing-function: ease-out; }
+  54%  { translate: 0 0;     filter: contrast(0) brightness(2) drop-shadow(0 0 36px rgba(255, 255, 255, 1));
+         animation-timing-function: ease-in; }
+  62%  { translate: 0 0;     filter: contrast(0) brightness(2) drop-shadow(0 0 18px rgba(255, 255, 255, 0.7));
+         animation-timing-function: ease-out; }
+  85%  { translate: 0 0;     filter: contrast(1) brightness(1) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45)); }
+  100% { translate: 0 0;     filter: contrast(1) brightness(1) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45)); }
+}
+@keyframes print-bounce {
+  0%, 58% { scale: 1;     animation-timing-function: ease-out; }
+  72%     { scale: 1.07;  animation-timing-function: ease-in-out; }
+  85%     { scale: 0.98;  animation-timing-function: ease-in-out; }
+  94%     { scale: 1.008; animation-timing-function: ease-in-out; }
+  100%    { scale: 1; }
+}
+
+/* "Printing…" with animated dots */
+.result-compositing { font-weight: 600; letter-spacing: 0.04em; }
+.dots::after {
+  content: "...";
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: dots 1.2s steps(4, end) infinite;
+}
+@keyframes dots { to { width: 1.1em; } }
+
+/* Countdown digits: bigger, bouncier entrance on every tick */
+.shoot-number { animation: count-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes count-pop {
+  0%   { transform: scale(1.8); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+/* "Get ready…" breathes */
+.shoot-getready p { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
+}
+
+/* Shot progress dots: current one pulses, finished one pops */
+.shoot-dot.active { animation: dot-pulse 1s ease-in-out infinite; }
+.shoot-dot.done   { animation: dot-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.35); }
+}
+@keyframes dot-pop {
+  0%   { transform: scale(0.5); }
+  100% { transform: scale(1); }
+}
+
+/* Camera shutter feel: the crop guide flinches when the flash fires */
+.preview-flash ~ .crop-guide .crop-guide-box { animation: shutter 0.35s ease-out; }
+@keyframes shutter {
+  0%   { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* Home screen: header drops in, layout cards rise one after the other */
+.select-header { animation: drop-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.select-option { animation: rise-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.select-option:nth-child(2) { animation-delay: 0.12s; }
+.select-option:nth-child(3) { animation-delay: 0.24s; }
+.select-hint, .founders-link { animation: fade-in 0.6s ease 0.45s backwards; }
+@keyframes drop-in {
+  from { transform: translateY(-24px); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+@keyframes rise-in {
+  from { transform: translateY(28px) scale(0.96); opacity: 0; }
+  to   { transform: translateY(0)    scale(1);    opacity: 1; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Result page: sidebar blocks slide in one by one */
+.result-sidebar > .result-section { animation: slide-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.result-sidebar > .result-section:nth-child(1) { animation-delay: 0.15s; }
+.result-sidebar > .result-section:nth-child(2) { animation-delay: 0.3s; }
+.result-sidebar > .result-section:nth-child(3) { animation-delay: 0.45s; }
+@keyframes slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* Frame picker: new frame pops in */
+.carousel-thumb { animation: swap-in 0.3s ease-out; }
+@keyframes swap-in {
+  from { transform: scale(0.9); opacity: 0.2; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* "Your shots": dealt like little polaroids, each slightly tilted */
+.result-thumb {
+  animation: deal 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  animation-delay: calc(0.5s + var(--i, 0) * 0.12s);
+}
+@keyframes deal {
+  from { transform: translateY(-20px) rotate(calc(var(--i, 0) * 4deg - 6deg)) scale(0.8); opacity: 0; }
+  to   { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+}
+
+/* Save button: a soft glow pulse to say "tap me" */
+.result-page .btn-download-big:not(:disabled) { animation: glow 2.2s ease-in-out 1.6s infinite; }
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0); }
+  50%      { box-shadow: 0 0 0 6px rgba(227, 181, 106, 0.28); }
+}
+
+/* Tactile press on every button */
+.btn, .select-option, .carousel-arrow { transition-property: transform, opacity, background, border-color, box-shadow; }
+.btn:not(:disabled):active, .carousel-arrow:not(:disabled):active { transform: scale(0.96); }
+
+/* People who asked their device for less motion get none of the above */
+@media (prefers-reduced-motion: reduce) {
+  .result-preview-img, .shoot-number, .shoot-getready p, .shoot-dot,
+  .select-header, .select-option, .select-hint, .founders-link,
+  .result-sidebar > .result-section, .carousel-thumb, .result-thumb,
+  .result-page .btn-download-big, .dots::after,
+  .preview-flash ~ .crop-guide .crop-guide-box { animation: none; }
+  .dots::after { width: 1.1em; }
+}

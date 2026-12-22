@@ -12,7 +12,7 @@ const INTER_SHOT_DELAY_MS = 1200
 export interface UsePhotoboothReturn {
   phase: BoothPhase
   captures: string[]   // base64 data URLs of the shots
-  start: (videoEl: HTMLVideoElement, totalShots: number) => void
+  start: (videoEl: HTMLVideoElement, totalShots: number, mirrored?: boolean) => void
   reset: () => void
 }
 
@@ -20,7 +20,7 @@ function sleep(ms: number) {
   return new Promise<void>(resolve => setTimeout(resolve, ms))
 }
 
-function captureFrame(videoEl: HTMLVideoElement): string {
+function captureFrame(videoEl: HTMLVideoElement, mirrored: boolean): string {
   const canvas = document.createElement('canvas')
   const w = videoEl.videoWidth
   const h = videoEl.videoHeight
@@ -28,8 +28,10 @@ function captureFrame(videoEl: HTMLVideoElement): string {
   canvas.height = h
   const ctx = canvas.getContext('2d')!
   // Mirror horizontally to match the flipped preview (scaleX(-1) on the <video>)
-  ctx.translate(w, 0)
-  ctx.scale(-1, 1)
+  if (mirrored) {
+    ctx.translate(w, 0)
+    ctx.scale(-1, 1)
+  }
   ctx.drawImage(videoEl, 0, 0)
   return canvas.toDataURL('image/png')
 }
@@ -46,7 +48,7 @@ export function usePhotobooth(): UsePhotoboothReturn {
     setTimeout(() => { abortRef.current = false }, 50)
   }, [])
 
-  const start = useCallback(async (videoEl: HTMLVideoElement, totalShots: number) => {
+  const start = useCallback(async (videoEl: HTMLVideoElement, totalShots: number, mirrored = true) => {
     abortRef.current = false
     const shots: string[] = []
     setCaptures([])
@@ -65,7 +67,7 @@ export function usePhotobooth(): UsePhotoboothReturn {
 
       // Flash + capture
       setPhase({ status: 'flash', shotIndex: i })
-      const dataUrl = captureFrame(videoEl)
+      const dataUrl = captureFrame(videoEl, mirrored)
       shots.push(dataUrl)
       setCaptures(prev => [...prev, dataUrl])
       await sleep(400)

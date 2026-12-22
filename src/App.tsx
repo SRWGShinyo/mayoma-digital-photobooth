@@ -10,7 +10,7 @@ import FoundersPage from './components/FoundersPage'
 type AppScreen = 'select' | 'shoot' | 'result' | 'founders'
 
 export default function App() {
-  const { devices, selectedDeviceId, selectDevice, videoRef, reattach, error, access, requestCamera } = useCamera()
+  const { devices, selectedDeviceId, selectDevice, videoRef, reattach, error, access, requestCamera, mirrored } = useCamera()
   const { phase, captures, start, reset } = usePhotobooth()
   const [screen, setScreen] = useState<AppScreen>('select')
   const [photoCount, setPhotoCount] = useState<PhotoCount>(4)
@@ -36,8 +36,8 @@ export default function App() {
 
   const handleStart = useCallback(() => {
     if (!videoRef.current) return
-    start(videoRef.current, photoCount)
-  }, [videoRef, start, photoCount])
+    start(videoRef.current, photoCount, mirrored)
+  }, [videoRef, start, photoCount, mirrored])
 
   const handleBack = useCallback(() => {
     reset()
@@ -87,6 +87,7 @@ export default function App() {
         phase={phase}
         photoCount={photoCount}
         isFlash={isFlash}
+        mirrored={mirrored}
         onBack={handleBack}
         onStart={handleStart}
       />

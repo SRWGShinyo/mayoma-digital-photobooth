@@ -15,6 +15,8 @@ export interface UseCameraReturn {
   videoRef: React.RefObject<HTMLVideoElement>
   ready: boolean
   error: string | null
+  /** True for webcams / front cameras (selfie view). False for a phone's rear camera. */
+  mirrored: boolean
   reattach: () => void
   access: CameraAccess
   requestCamera: () => void
@@ -50,6 +52,7 @@ export function useCamera(): UseCameraReturn {
   const [devices, setDevices] = useState<CameraDevice[]>([])
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
+  const [mirrored, setMirrored] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [access, setAccess] = useState<CameraAccess>('checking')
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -114,6 +117,14 @@ export function useCamera(): UseCameraReturn {
         }
 
         streamRef.current = stream
+
+        // Selfie view (mirrored) only makes sense for front cameras and webcams.
+        // A rear camera shown mirrored looks "inverted", so leave it as is.
+        const track = stream.getVideoTracks()[0]
+        const facing = track?.getSettings().facingMode
+        const isRear = facing === 'environment' || /back|rear|environment/i.test(track?.label ?? '')
+        setMirrored(!isRear)
+
         attachStream(stream)
       } catch (err) {
         if (!cancelled) {
@@ -155,7 +166,7 @@ export function useCamera(): UseCameraReturn {
   }, [])
 
   return {
-    devices, selectedDeviceId, selectDevice, videoRef, ready, error, reattach,
+    devices, selectedDeviceId, selectDevice, videoRef, ready, error, mirrored, reattach,
     access, requestCamera: enumerateDevices,
   }
 }
